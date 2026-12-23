@@ -1,0 +1,2410 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta property="og:type" content="website">
+<meta property="og:title" content="W⁴Mem: Relevance, Reliability, and Timing for Long-Horizon Video World Memory">
+<meta property="og:description" content="W⁴Mem extends autoregressive interactive world models to 10,000+ frames of stable generation, with scenes that stay consistent when revisited.">
+<meta property="og:url" content="https://tldbn.github.io/W4Mem-page/">
+<meta property="og:image" content="https://tldbn.github.io/W4Mem-page/static/images/teaser.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<title>W⁴Mem</title>
+<meta name="description" content="W⁴Mem extends autoregressive interactive world models to 10,000+ frames of stable generation, with scenes that stay consistent when revisited.">
+<link rel="icon" href="static/images/favicon-32.png" sizes="32x32">
+<link rel="icon" href="static/images/w4mem_logo.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="static/images/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400..700&family=JetBrains+Mono:wght@400..700&family=Noto+Sans:ital,wght@0,400..700;1,400&display=swap">
+<style>
+:root {
+  /* Layout: one centered column on white. Text holds a 52rem measure; the players, figures and tables open to a 72rem
+     plate. A pink-to-violet gradient marks the method name, key phrases and active controls, and a slow aurora of the
+     same hues sits behind the title. */
+  color-scheme: light;
+  --bg: #ffffff;
+  --band: #f7f7fb;
+  --plate: #ffffff;
+  --ink: #2b2e35;
+  --ink-2: #4a4f59;
+  --muted: #767c87;
+  --rule: #e4e7eb;
+  --rule-strong: #d0d5dc;
+  --accent: #c72e55;
+  --accent-wash: #fbeef1;
+  --link: #2f6fd6;
+  --grad: linear-gradient(100deg, #d6305d, #a23fd3 55%, #6a4cf0);
+  --grad-line: linear-gradient(100deg, rgb(214 48 93 / .45), rgb(106 76 240 / .45));
+  --anchor: #2563d9;
+  --comp: #d4680e;
+  --revisit: #1d9442;
+  --s-w4: #c72e55;
+  --s-wm: #2a78d6;
+  --s-dec: #1baf7a;
+  --s-oasis: #eda100;
+  --figure-bg: #ffffff;
+  --cinema-bg: #0e1117;
+  --cinema-ink: #eef0f4;
+  --cinema-muted: #979fad;
+  --cinema-track: #2e3440;
+  --cinema-accent: #ff6584;
+  --pill: #363636;
+  --pill-ink: #ffffff;
+  --nav-bg: rgb(255 255 255 / .82);
+  --shadow: 0 1px 2px rgb(16 24 40 / .05), 0 10px 28px rgb(16 24 40 / .07);
+  --shadow-lift: 0 2px 4px rgb(16 24 40 / .05), 0 22px 44px -14px rgb(84 48 160 / .28);
+  --glow: 0 1px 2px rgb(16 24 40 / .08), 0 34px 80px -34px rgb(106 76 240 / .55), 0 22px 56px -30px rgb(214 48 93 / .45);
+  --f-display: "Google Sans", "Noto Sans", "Helvetica Neue", Arial, sans-serif;
+  --f-body: "Noto Sans", "Helvetica Neue", Arial, sans-serif;
+  --f-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --measure: 52rem;
+  --wide: 72rem;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 400 1.0625rem/1.7 var(--f-body);
+}
+img, video, svg { max-width: 100%; }
+img, video { display: block; }
+img { height: auto; }
+[hidden] { display: none !important; }
+a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: .18em; }
+a:hover { text-decoration-thickness: 2px; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+button { font: inherit; }
+sup.p, .w4 sup { font-size: .62em; line-height: 0; vertical-align: .55em; }
+code, pre { font-family: var(--f-mono); }
+
+.wrap {
+  max-width: var(--wide);
+  margin-inline: auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.skip { position: absolute; left: -999px; top: 0; }
+.skip:focus { left: 16px; top: 16px; z-index: 40; background: var(--plate); padding: .5rem .75rem; border-radius: 6px; }
+
+/* Section bar: sticky under the safe area. A gradient line under it tracks the scroll, and the link of the section in
+   view is marked. */
+body::before { content: ""; position: fixed; inset: 0 0 auto; z-index: 30; height: env(safe-area-inset-top, 0px); background: var(--bg); }
+.topnav {
+  position: sticky;
+  top: env(safe-area-inset-top, 0px);
+  z-index: 20;
+  border-bottom: 1px solid var(--rule);
+  background: var(--nav-bg);
+  -webkit-backdrop-filter: saturate(1.6) blur(12px);
+  backdrop-filter: saturate(1.6) blur(12px);
+}
+.topnav::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--grad); transform: scaleX(var(--progress, 0)); transform-origin: left; }
+.topnav .wrap { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 3.25rem; }
+.topnav-brand { flex: none; padding-block: .35rem; }
+.topnav-brand picture { display: block; }
+.topnav-brand img { display: block; width: auto; height: 1.65rem; }
+.topnav-links { display: flex; gap: .15rem; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+.topnav-links a { flex: none; padding: .45rem .7rem; border-radius: 999px; color: var(--ink-2); font: 500 .88rem/1 var(--f-display); text-decoration: none; transition: background-color .2s, color .2s; }
+.topnav-links a:hover { background: var(--band); color: var(--ink); }
+.topnav-links a[aria-current="true"] { background: var(--accent-wash); color: var(--accent); }
+
+/* Hero: the paper title leads. Its first line is the logo with the method name, and the venue sits under it in the
+   same gradient. The authors, affiliations and links sit centered below, then the reel that counts through the
+   10,000 generated frames. A slow aurora and a fading dot grid sit behind. */
+.hero { position: relative; isolation: isolate; padding-block: clamp(2rem, 4vw, 3rem) clamp(3rem, 5.5vw, 4.5rem); text-align: center; }
+.hero::before, .hero::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+.hero::before {
+  background:
+    radial-gradient(36rem 22rem at 16% 8%, rgb(214 48 93 / .16), transparent 70%),
+    radial-gradient(34rem 24rem at 84% 4%, rgb(106 76 240 / .16), transparent 70%),
+    radial-gradient(44rem 26rem at 50% 62%, rgb(162 63 211 / .09), transparent 72%);
+  background-size: 130% 130%;
+  animation: aurora 22s ease-in-out infinite alternate;
+}
+.hero::after {
+  background: radial-gradient(rgb(43 46 53 / .1) 1px, transparent 1.4px) 0 0 / 22px 22px;
+  -webkit-mask-image: radial-gradient(64rem 28rem at 50% 0, #000 25%, transparent 75%);
+  mask-image: radial-gradient(64rem 28rem at 50% 0, #000 25%, transparent 75%);
+}
+@keyframes aurora { to { background-position: 100% 60%; } }
+.hero-grid { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; }
+.headline {
+  max-width: 23em;
+  margin: 0 0 .45rem;
+  font: 700 clamp(1.7rem, 3.9vw, 3rem)/1.2 var(--f-display);
+  letter-spacing: -.012em;
+  text-wrap: balance;
+}
+.headline .name { display: block; width: auto; height: clamp(3.6rem, 7vw, 5.25rem); margin: 0 auto .3em; filter: drop-shadow(0 10px 18px rgb(162 63 211 / .2)); }
+.headline span { white-space: nowrap; }
+.venue { margin: 0 0 1.2rem; font: 700 clamp(1.4rem, 2.9vw, 2.1rem)/1.25 var(--f-display); letter-spacing: .01em; background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.hero-copy { display: grid; justify-items: center; }
+.authors { max-width: 46rem; margin: 0; font: 400 1.18rem/1.65 var(--f-display); }
+.authors span { white-space: nowrap; }
+.authors a { color: var(--link); text-decoration: none; }
+.authors a:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .2em; }
+.authors sup, .affil sup { margin-left: .1em; font-size: .66em; line-height: 0; vertical-align: .55em; }
+.affil { display: flex; flex-wrap: wrap; justify-content: center; gap: .15rem 1.25rem; margin: .3rem 0 1.4rem; font: 400 1.02rem/1.5 var(--f-display); color: var(--ink-2); }
+.links { display: flex; flex-wrap: wrap; justify-content: center; gap: .55rem; }
+.btn {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+  padding: .6rem 1.1rem;
+  border-radius: 999px;
+  background: var(--pill);
+  color: var(--pill-ink);
+  font: 500 .95rem/1 var(--f-display);
+  text-decoration: none;
+  box-shadow: 0 1px 2px rgb(16 24 40 / .14);
+  transition: transform .2s, box-shadow .2s;
+}
+.btn::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--grad); opacity: 0; transition: opacity .25s; }
+.btn:hover { transform: translateY(-1px); box-shadow: 0 10px 24px -10px rgb(106 76 240 / .6); }
+.btn:hover::before { opacity: 1; }
+.btn svg { width: 1rem; height: 1rem; flex: none; }
+
+/* Hero reel: the ground truth beside W⁴Mem in one 32:9 strip, with the counter, leg and progress bar in a bar under
+   it; the bar fills as the 10,000 frames are generated. Scene chips and playback speeds sit below. */
+.reel { width: min(100%, var(--wide)); margin: clamp(2rem, 4vw, 2.75rem) 0 0; }
+.reel-screen {
+  position: relative;
+  max-width: 100%;
+  overflow: hidden;
+  border-radius: 16px;
+  background: rgb(14 17 23);
+  box-shadow: var(--glow);
+}
+.reel-view { position: relative; aspect-ratio: 32 / 9; background: #000; }
+.reel-view::before { content: ""; position: absolute; z-index: 1; inset: 0 auto 0 50%; width: 2px; margin-left: -1px; background: rgb(14 17 23); }
+.reel-screen video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; }
+.reel-screen video.on { opacity: 1; }
+.reel-screen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  padding: 1.5px;
+  border-radius: inherit;
+  background: var(--grad);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+.reel-tag {
+  position: absolute;
+  left: .7rem;
+  top: .7rem;
+  padding: .32rem .6rem;
+  border-radius: 999px;
+  background: rgb(14 17 23 / .72);
+  font: 600 .8rem/1 var(--f-display);
+  color: var(--cinema-ink);
+}
+.reel-tag.ours { left: calc(50% + .7rem); color: var(--cinema-accent); }
+.reel-toggle {
+  position: absolute;
+  right: .6rem;
+  top: .6rem;
+  display: grid;
+  place-items: center;
+  width: 2.1rem;
+  height: 2.1rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgb(14 17 23 / .72);
+  color: var(--cinema-ink);
+  cursor: pointer;
+}
+.reel-toggle svg { width: .8rem; height: .8rem; }
+.reel-toggle .i-pause, .reel-toggle[data-state="playing"] .i-play { display: none; }
+.reel-toggle[data-state="playing"] .i-pause { display: block; }
+.reel-hud {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: end;
+  gap: .4rem 1rem;
+  padding: .75rem .9rem .85rem;
+}
+.reel-count { margin: 0; font: 500 .72rem/1 var(--f-mono); color: var(--cinema-muted); white-space: nowrap; }
+.reel-count b {
+  display: inline-block;
+  min-width: 5ch;
+  margin-right: .35rem;
+  font: 600 clamp(1.35rem, 2.6vw, 1.9rem)/1 var(--f-mono);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  color: var(--cinema-ink);
+}
+.reel-leg { margin: 0; justify-self: end; font: 600 .68rem/1.25 var(--f-mono); letter-spacing: .07em; text-transform: uppercase; text-align: right; color: var(--cinema-ink); }
+.reel-progress { grid-column: 1 / -1; position: relative; height: 4px; margin-top: .3rem; border-radius: 2px; background: var(--cinema-track); }
+.reel-progress i { position: absolute; left: 0; top: 0; bottom: 0; width: 0; border-radius: 2px; background: var(--grad); }
+.reel-progress i::after { content: ""; position: absolute; right: -6px; top: 50%; width: 12px; height: 12px; margin-top: -6px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 3px rgb(255 255 255 / .2), 0 0 14px rgb(255 101 132 / .8); }
+.reel-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .6rem 1.5rem; margin-top: 1.1rem; }
+.reel-scenes { display: flex; flex-wrap: wrap; gap: .4rem; }
+.reel-scenes button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  overflow: hidden;
+  padding: .25rem .85rem .25rem .25rem;
+  border: 1px solid var(--rule-strong);
+  border-radius: 999px;
+  background: var(--plate);
+  color: var(--ink-2);
+  font: 500 .9rem/1 var(--f-display);
+  cursor: pointer;
+  transition: color .2s, box-shadow .2s;
+}
+.reel-scenes button:hover { color: var(--ink); box-shadow: var(--shadow); }
+.reel-scenes img { width: 2.75rem; height: 1.6rem; object-fit: cover; border-radius: 999px; opacity: .75; }
+.reel-scenes button[aria-pressed="true"] { border-color: transparent; background: linear-gradient(var(--plate), var(--plate)) padding-box, var(--grad) border-box; color: var(--ink); }
+.reel-scenes button[aria-pressed="true"] img { opacity: 1; }
+.reel-scenes i { position: absolute; left: 0; bottom: 0; width: 0; height: 2px; background: var(--grad); }
+.reel-scenes button[aria-pressed="false"] i { display: none; }
+.reel .speed { padding: .2rem; border: 1px solid var(--rule-strong); border-radius: 999px; background: var(--plate); }
+.reel .speed button { border-radius: 999px; color: var(--muted); font: 500 .82rem/1 var(--f-display); }
+.reel .speed button:hover { color: var(--ink); }
+.reel .speed button[aria-pressed="true"] { background: var(--grad); color: #fff; }
+.reel figcaption { max-width: 48rem; margin: 1rem auto 0; font: 400 .9rem/1.6 var(--f-body); color: var(--muted); }
+/* Teaser highlights: three numbers about the 10,000-frame rollout, between the scene chips and the caption */
+.reel-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: var(--measure); margin: 1.75rem auto 0; padding: 0; list-style: none; }
+.reel-facts li { padding: .15rem 1rem; }
+.reel-facts li + li { border-left: 1px solid var(--rule); }
+.reel-facts b { display: block; width: fit-content; margin-inline: auto; font: 700 clamp(1.45rem, 4.2vw, 2.6rem)/1.1 var(--f-display); font-variant-numeric: tabular-nums; background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.reel-facts span { display: block; margin-top: .35rem; font: 500 .9rem/1.35 var(--f-display); color: var(--ink-2); text-wrap: balance; }
+
+.glyph { display: inline-block; width: .62em; height: .62em; flex: none; }
+.glyph.anchor { background: var(--anchor); border-radius: 1px; }
+.glyph.comp { background: var(--comp); clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+.glyph.revisit { background: var(--revisit); border-radius: 50%; }
+
+/* Rollout player */
+.sec-intro { margin-bottom: clamp(1.5rem, 3vw, 2.25rem); text-align: center; }
+#loop h2.h { max-width: 30ch; }
+.cinema {
+  background: var(--cinema-bg);
+  color: var(--cinema-ink);
+  border-radius: 18px;
+  padding: clamp(.75rem, 2vw, 1.4rem);
+  box-shadow: var(--glow);
+}
+.cinema-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: .35rem 1rem;
+  margin-bottom: .9rem;
+}
+.cinema-head p { margin: 0; font: 500 .76rem/1.3 var(--f-mono); color: var(--cinema-muted); }
+.cinema-head .clip-now { font: 600 .95rem/1.2 var(--f-display); color: var(--cinema-ink); }
+.panel-labels {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-bottom: .5rem;
+  font: 600 .88rem/1.2 var(--f-display);
+}
+.panel-labels span { min-width: 0; }
+.panel-labels .ours { color: var(--cinema-accent); }
+.panel-labels .short { display: none; }
+.screen {
+  position: relative;
+  max-width: 100%;
+  aspect-ratio: 1440 / 270;
+  overflow: hidden;
+  border-radius: 8px;
+  background: #000;
+}
+.screen video { width: 100%; height: 100%; object-fit: cover; }
+.screen::before, .screen::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: var(--cinema-bg);
+}
+.screen::before { left: calc(100% / 3 - 1.5px); }
+.screen::after { left: calc(200% / 3 - 1.5px); }
+
+/* Action keys in the videos: translucent keys over the frame, sized with the video. The keys of the action that
+   produced the frame on screen light up: W/S move forward and back, A/D sideways, the arrows turn and look. */
+.reel-screen, .loop-screen, .screen { container-type: inline-size; }
+.keys { position: absolute; z-index: 1; display: flex; gap: calc(var(--key) * .45); pointer-events: none; }
+.keypad { display: grid; grid-template-columns: repeat(3, var(--key)); grid-template-rows: repeat(2, var(--key)); gap: calc(var(--key) * .14); }
+.keypad kbd {
+  display: grid;
+  place-items: center;
+  border: 1px solid rgb(255 255 255 / .42);
+  border-radius: calc(var(--key) * .24);
+  background: rgb(10 12 18 / .3);
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+  color: rgb(255 255 255 / .88);
+  font: 600 max(calc(var(--key) * .44), 7px)/1 var(--f-mono);
+  transition: background-color .08s, border-color .08s, color .08s;
+}
+.keypad kbd:nth-child(1) { grid-area: 1 / 2; }
+.keypad kbd:nth-child(2) { grid-area: 2 / 1; }
+.keypad kbd:nth-child(3) { grid-area: 2 / 2; }
+.keypad kbd:nth-child(4) { grid-area: 2 / 3; }
+.keypad kbd.on { border-color: rgb(255 255 255 / .85); background: linear-gradient(100deg, rgb(214 48 93 / .92), rgb(106 76 240 / .92)); color: #fff; }
+.reel-screen .keys { --key: max(1.6cqw, 10px); left: calc(50% + .9rem); bottom: .9rem; }
+.loop-screen .keys { --key: max(1.6cqw, 10px); left: calc(50% + 1.5%); bottom: 4%; }
+.screen .keys { --key: max(1.5cqw, 10px); bottom: 5%; }
+.screen .keys[data-panel="1"] { left: 1.2%; }
+.screen .keys[data-panel="2"] { left: calc(100% / 3 + 1.2%); }
+.screen .keys[data-panel="3"] { left: calc(200% / 3 + 1.2%); }
+.controls {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  grid-template-areas: "play track readout speed";
+  align-items: center;
+  gap: .6rem 1rem;
+  margin-top: .9rem;
+}
+.play {
+  grid-area: play;
+  width: 2.5rem;
+  height: 2.5rem;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: var(--cinema-ink);
+  color: var(--cinema-bg);
+  cursor: pointer;
+}
+.play svg { width: 1rem; height: 1rem; }
+.play .i-pause, .play[data-state="playing"] .i-play { display: none; }
+.play[data-state="playing"] .i-pause { display: block; }
+.track { grid-area: track; position: relative; padding-bottom: 1.1rem; }
+.scrub {
+  -webkit-appearance: none;
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: 20px;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.scrub::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--cinema-accent) calc(var(--p, 0) * 100%), var(--cinema-track) 0);
+}
+.scrub::-moz-range-track { height: 4px; border-radius: 2px; background: var(--cinema-track); }
+.scrub::-moz-range-progress { height: 4px; border-radius: 2px; background: var(--cinema-accent); }
+.scrub::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 14px;
+  height: 14px;
+  margin-top: -5px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--cinema-ink);
+}
+.scrub::-moz-range-thumb { width: 14px; height: 14px; border: 0; border-radius: 50%; background: var(--cinema-ink); }
+.ticks { position: absolute; left: 7px; right: 7px; bottom: 0; height: 1rem; font: 500 .66rem/1 var(--f-mono); color: var(--cinema-muted); }
+.ticks span { position: absolute; bottom: 0; transform: translateX(-50%); white-space: nowrap; }
+.ticks span:first-child { transform: none; }
+.ticks span:last-child { transform: translateX(-100%); }
+.readout { grid-area: readout; margin: 0; font: 500 .78rem/1.2 var(--f-mono); color: var(--cinema-muted); white-space: nowrap; }
+.readout b { color: var(--cinema-ink); font-weight: 600; font-variant-numeric: tabular-nums; display: inline-block; min-width: 3ch; text-align: right; }
+.speed { grid-area: speed; display: flex; gap: .2rem; }
+.speed button, .clip {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.speed button {
+  padding: .4rem .55rem;
+  border-radius: 6px;
+  font: 600 .75rem/1 var(--f-mono);
+  color: var(--cinema-muted);
+}
+.speed button[aria-pressed="true"] { background: var(--cinema-track); color: var(--cinema-ink); }
+.clips {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: .75rem;
+  margin-top: 1.1rem;
+  padding-top: 1.1rem;
+  border-top: 1px solid var(--cinema-track);
+}
+.clip { padding: 0; text-align: left; border-radius: 8px; }
+.clip img {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: 6px;
+  opacity: .55;
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+  transition: opacity .2s;
+}
+.clip:hover img { opacity: .85; }
+.clip[aria-pressed="true"] img { opacity: 1; outline-color: var(--cinema-accent); }
+.clip span { display: block; margin-top: .45rem; font: 600 .8rem/1.2 var(--f-display); }
+.clip small { display: block; font: 500 .66rem/1.3 var(--f-mono); color: var(--cinema-muted); }
+
+/* Loop player */
+#loop { --loop-obs: var(--cinema-ink); --loop-new: #4b5262; --anchor: #5b93ff; --comp: #ff9a45; --revisit: #45c26b; }
+.loop-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 33rem) minmax(0, 1fr);
+  grid-template-areas: "screen screen" "memory side" "controls controls" "moments moments";
+  gap: .9rem clamp(1rem, 2.5vw, 2rem);
+  align-items: start;
+}
+.loop-screen {
+  grid-area: screen;
+  position: relative;
+  aspect-ratio: 32 / 9;
+  overflow: hidden;
+  border-radius: 8px;
+  background: #000;
+}
+.loop-screen video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; }
+.loop-screen video.on { opacity: 1; }
+.loop-screen::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(50% - 1.5px);
+  width: 3px;
+  background: var(--cinema-bg);
+}
+.tag {
+  position: absolute;
+  left: .6rem;
+  z-index: 1;
+  padding: .3rem .5rem;
+  border-radius: 6px;
+  background: rgb(14 17 23 / .72);
+  font: 600 .8rem/1 var(--f-display);
+}
+.tag.gt { top: .6rem; }
+.tag.ours { top: .6rem; left: calc(50% + .6rem); color: var(--cinema-accent); }
+.loop-pick { display: flex; gap: .2rem; }
+.loop-pick[hidden] { display: none; }
+.loop-pick button { appearance: none; padding: .4rem .6rem; border: 0; border-radius: 6px; background: transparent; color: var(--cinema-muted); font: 600 .78rem/1 var(--f-display); cursor: pointer; }
+.loop-pick button[aria-pressed="true"] { background: var(--cinema-track); color: var(--cinema-ink); }
+.loop-side { grid-area: side; display: grid; gap: .9rem; align-content: start; }
+.memory { grid-area: memory; display: grid; gap: .45rem; }
+.mem-title { margin: 0; font: 600 .85rem/1.3 var(--f-display); }
+.mem-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .3rem .5rem; }
+.mem-role { grid-column: span 2; margin: .2rem 0 0; display: flex; align-items: baseline; flex-wrap: wrap; gap: .1rem .45rem; font: 600 .74rem/1.25 var(--f-display); }
+.mem-role.wide { grid-column: 1 / -1; }
+.mem-role small { font: 500 .66rem/1.25 var(--f-mono); color: var(--cinema-muted); }
+.mem { margin: 0; min-width: 0; }
+.mem-img { aspect-ratio: 16 / 9; border-radius: 5px; background: #000 no-repeat; background-size: 800% 800%; outline: 2px solid var(--role); outline-offset: -2px; }
+.mem.empty .mem-img { background: transparent; outline: 1px dashed var(--cinema-track); outline-offset: -1px; }
+.mem figcaption { margin-top: .25rem; overflow: hidden; font: 500 .66rem/1.2 var(--f-mono); color: var(--cinema-muted); white-space: nowrap; text-overflow: ellipsis; }
+.mem[data-role="anchor"] { --role: var(--anchor); }
+.mem[data-role="comp"] { --role: var(--comp); }
+.mem[data-role="revisit"] { --role: var(--revisit); }
+.leg { margin: 0; min-height: 1.4em; font: 500 .8rem/1.4 var(--f-mono); color: var(--cinema-muted); }
+.leg b { color: var(--cinema-ink); font-weight: 600; }
+.map { display: block; width: 100%; max-width: 22rem; aspect-ratio: 1; border: 1px solid var(--cinema-track); border-radius: 8px; }
+.map .obs { fill: none; stroke: var(--loop-obs); stroke-width: 2.25; stroke-linejoin: round; stroke-linecap: round; }
+.map .new { fill: none; stroke: var(--cinema-muted); stroke-width: 1.5; stroke-dasharray: 4 4; stroke-linejoin: round; }
+.map .start { fill: var(--cinema-bg); stroke: var(--loop-obs); stroke-width: 2; }
+.map .end { fill: var(--cinema-bg); stroke: var(--cinema-muted); stroke-width: 1.5; }
+.map .cone { fill: var(--cinema-accent); fill-opacity: .25; }
+.map .dot { fill: var(--cinema-accent); stroke: var(--cinema-bg); stroke-width: 2; }
+.map .scale { stroke: var(--cinema-muted); stroke-width: 1.5; }
+.map text { font: 500 11px var(--f-mono); fill: var(--cinema-muted); }
+.map .m-anchor { fill: var(--anchor); }
+.map .m-comp { fill: var(--comp); }
+.map .m-revisit { fill: var(--revisit); }
+.map .m-anchor, .map .m-comp, .map .m-revisit { stroke: var(--cinema-bg); stroke-width: 1.5; }
+.map [hidden] { display: none; }
+.map-keys { display: flex; flex-wrap: wrap; gap: .4rem 1.5rem; }
+.map-key { margin: 0; padding: 0; list-style: none; display: grid; gap: .4rem; font: 400 .8rem/1.3 var(--f-display); color: var(--cinema-muted); }
+.map-key li { display: flex; align-items: center; gap: .6rem; }
+.map-key i { flex: none; display: grid; place-items: center; width: 1.5rem; height: .8rem; }
+.map-key i::before { content: ""; display: block; }
+.map-key .k-obs::before { width: 100%; border-top: 2.25px solid var(--loop-obs); }
+.map-key .k-new::before { width: 100%; border-top: 1.5px dashed var(--cinema-muted); }
+.map-key .k-start::before { width: .45rem; height: .45rem; border: 2px solid var(--loop-obs); border-radius: 50%; }
+.map-key .k-end::before { width: .45rem; height: .45rem; border: 1.5px solid var(--cinema-muted); }
+.map-key .k-now::before { width: .7rem; height: .7rem; border-radius: 50%; background: var(--cinema-accent); }
+.map-key .k-anchor::before { width: .6rem; height: .6rem; border-radius: 1px; background: var(--anchor); }
+.map-key .k-comp::before { width: .72rem; height: .64rem; background: var(--comp); clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+.map-key .k-revisit::before { width: .64rem; height: .64rem; border-radius: 50%; background: var(--revisit); }
+#loop .controls { grid-area: controls; margin-top: 0; }
+#loop .track { padding-top: 1.1rem; }
+#loop .readout b { min-width: 5ch; }
+.legs { position: absolute; left: 7px; right: 7px; top: 0; height: 1.1rem; font: 500 .66rem/1 var(--f-mono); color: var(--cinema-muted); }
+.legs span { position: absolute; top: 0; transform: translateX(-50%); white-space: nowrap; }
+.legs i { position: absolute; top: .15rem; width: 1px; height: calc(1.1rem + 10px); background: var(--cinema-muted); }
+.regions { position: absolute; left: 7px; right: 7px; top: calc(1.1rem + 8px); height: 4px; border-radius: 2px; pointer-events: none; }
+#loop .scrub { position: relative; }
+#loop .scrub::-webkit-slider-runnable-track { background: transparent; }
+#loop .scrub::-moz-range-track, #loop .scrub::-moz-range-progress { background: transparent; }
+#loop .scrub::-webkit-slider-thumb { background: var(--cinema-accent); box-shadow: 0 0 0 2px var(--cinema-bg); }
+#loop .scrub::-moz-range-thumb { background: var(--cinema-accent); box-shadow: 0 0 0 2px var(--cinema-bg); }
+.moments { grid-area: moments; display: flex; flex-wrap: wrap; gap: .5rem; padding-top: .9rem; border-top: 1px solid var(--cinema-track); }
+.moments button {
+  appearance: none;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: .25rem;
+  padding: .55rem .9rem;
+  border: 1px solid var(--cinema-track);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--cinema-ink);
+  font: 600 .8rem/1.2 var(--f-display);
+  text-align: left;
+  cursor: pointer;
+}
+.moments button:hover { border-color: var(--cinema-muted); }
+.moments small { font: 500 .68rem/1.2 var(--f-mono); color: var(--cinema-muted); }
+
+/* Sections */
+/* Memory roles: a 3D scene of the camera path beside a card per role */
+#roles { --anchor: #5b93ff; --comp: #ff9a45; --revisit: #45c26b; --target: #ff6584; margin-top: 2rem; }
+.roles-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem 1.5rem; margin-bottom: 1rem; }
+.roles-tabs { display: flex; flex-wrap: wrap; gap: .3rem; }
+.roles-tabs button {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  padding: .42rem .85rem .42rem .42rem;
+  border: 1px solid var(--cinema-track);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--cinema-muted);
+  font: 600 .85rem/1 var(--f-display);
+  cursor: pointer;
+  transition: background-color .2s, color .2s, border-color .2s;
+}
+.roles-tabs button:hover { color: var(--cinema-ink); border-color: var(--cinema-muted); }
+.roles-tabs .n { display: inline-grid; place-items: center; width: 1.35rem; height: 1.35rem; border-radius: 50%; background: var(--cinema-track); color: var(--cinema-ink); font: 600 .68rem/1 var(--f-mono); }
+.roles-tabs button[aria-selected="true"] { background: var(--cinema-ink); border-color: var(--cinema-ink); color: var(--cinema-bg); }
+.roles-tabs button[aria-selected="true"] .n { background: var(--cinema-bg); color: var(--cinema-ink); }
+.roles-moments { display: flex; flex-wrap: wrap; gap: .2rem; }
+.roles-moments button {
+  appearance: none;
+  display: grid;
+  gap: .22rem;
+  padding: .4rem .65rem;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--cinema-muted);
+  font: 600 .8rem/1.1 var(--f-display);
+  text-align: left;
+  cursor: pointer;
+}
+.roles-moments small { font: 500 .64rem/1 var(--f-mono); color: var(--cinema-muted); }
+.roles-moments button:hover { color: var(--cinema-ink); }
+.roles-moments button[aria-pressed="true"] { background: var(--cinema-track); color: var(--cinema-ink); }
+.roles-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 22rem); gap: clamp(1rem, 2.5vw, 1.75rem); align-items: start; }
+.roles-view { position: sticky; top: 4.25rem; min-width: 0; }
+.roles-stage { position: relative; aspect-ratio: 5 / 4; overflow: hidden; border: 1px solid var(--cinema-track); border-radius: 12px; background: #0b0d12; }
+.roles-poster, .roles-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.roles-poster { object-fit: cover; transition: opacity .6s; }
+.roles-stage canvas { display: block; opacity: 0; transition: opacity .6s; cursor: grab; }
+.roles-stage canvas:active { cursor: grabbing; }
+.roles-stage.live canvas { opacity: 1; }
+.roles-stage.live .roles-poster { opacity: 0; }
+.roles-stage::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse 75% 70% at 50% 48%, transparent 55%, rgba(4, 5, 8, .5) 100%); }
+.roles-labels { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 1; }
+.rl {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  padding: .2rem .45rem;
+  border: 1px solid rgba(255, 255, 255, .08);
+  border-radius: 6px;
+  background: rgba(11, 13, 18, .84);
+  color: var(--cinema-ink);
+  font: 500 .68rem/1.1 var(--f-mono);
+  white-space: nowrap;
+  transition: border-color .15s, background-color .15s;
+}
+.rl .glyph { width: .58rem; height: .58rem; }
+.rl.target { color: var(--target); }
+.rl .tdot { width: .6rem; height: .45rem; border: 1.5px solid var(--target); border-radius: 1px; }
+.rl.note { color: var(--anchor); background: rgba(11, 13, 18, .6); border-color: transparent; }
+.rl.hot { border-color: currentColor; background: rgba(11, 13, 18, .96); }
+.roles-tools { position: absolute; top: .6rem; right: .6rem; z-index: 2; display: grid; gap: .3rem; }
+.roles-tools button {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border: 1px solid var(--cinema-track);
+  border-radius: 8px;
+  background: rgba(11, 13, 18, .78);
+  color: var(--cinema-ink);
+  cursor: pointer;
+}
+.roles-tools button:hover { border-color: var(--cinema-muted); }
+.roles-tools svg { width: 1rem; height: 1rem; }
+.roles-hint { position: absolute; left: .7rem; bottom: .55rem; z-index: 1; margin: 0; font: 500 .66rem/1.2 var(--f-mono); color: var(--cinema-muted); pointer-events: none; }
+.roles-stage:not(.live) .roles-tools, .roles-stage:not(.live) .roles-hint { display: none; }
+.roles-static { display: none; position: absolute; left: .7rem; bottom: .55rem; z-index: 1; margin: 0; padding: .25rem .5rem; border-radius: 6px; background: rgba(11, 13, 18, .8); font: 500 .68rem/1.2 var(--f-mono); color: var(--cinema-muted); }
+.roles-stage.static .roles-static { display: block; }
+.roles-key { display: flex; flex-wrap: wrap; gap: .45rem 1.1rem; margin: .75rem 0 0; padding: 0; list-style: none; font: 400 .78rem/1.3 var(--f-display); color: var(--cinema-muted); }
+.roles-key li { display: flex; align-items: center; gap: .45rem; }
+.roles-key i { flex: none; display: grid; place-items: center; width: 1.4rem; height: .8rem; }
+.roles-key i::before { content: ""; display: block; }
+.roles-key .k-target::before { width: .95rem; height: .6rem; border: 2px solid var(--target); border-radius: 2px; }
+.roles-key .k-obs::before { width: 100%; border-top: 2.4px solid #dfe3ea; }
+.roles-key .k-gen::before { width: 100%; border-top: 1.6px dashed #6f7789; }
+.roles-key .k-cone::before { width: .85rem; height: .6rem; background: linear-gradient(90deg, #1f2a44, var(--anchor)); clip-path: polygon(0 0, 100% 50%, 0 100%); }
+.roles-key .k-cover1::before, .roles-key .k-cover2::before, .roles-key .k-miss::before, .roles-key .k-cand::before { width: .5rem; height: .5rem; border-radius: 50%; }
+.roles-key .k-cover1::before { background: var(--revisit); }
+.roles-key .k-cover2::before { background: #b9f3c9; }
+.roles-key .k-miss::before { background: #4a5263; }
+.roles-key .k-cand::before { width: .42rem; height: .42rem; background: #2e7246; }
+.roles-key .k-cand.comp::before { background: #8a5428; }
+.roles-key .k-sight::before { width: 100%; border-top: 1.5px dashed var(--comp); }
+.roles-key .k-probe::before { width: 1.3rem; height: .45rem; border-radius: 999px; background: linear-gradient(90deg, #7c4520, var(--comp), #ffc894); }
+.roles-key .k-anchor::before { width: .6rem; height: .6rem; border-radius: 1px; background: var(--anchor); }
+.roles-key .k-revisit::before { width: .64rem; height: .64rem; border-radius: 50%; background: var(--revisit); }
+.roles-key .k-comp::before { width: .72rem; height: .64rem; background: var(--comp); clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+.roles-card { --role: var(--cinema-ink); min-width: 0; display: grid; gap: .9rem; align-content: start; }
+.roles-card[data-role="anchor"] { --role: var(--anchor); }
+.roles-card[data-role="revisit"] { --role: var(--revisit); }
+.roles-card[data-role="comp"] { --role: var(--comp); }
+.rc-head { display: flex; align-items: center; gap: .6rem; }
+.rc-head > .glyph { width: .95rem; height: .95rem; }
+.rc-glyphs { display: inline-flex; gap: .22rem; }
+.rc-head h3 { margin: 0; font: 700 1.3rem/1.15 var(--f-display); }
+.rc-slots { margin-left: auto; padding: .28rem .55rem; border: 1px solid var(--cinema-track); border-radius: 999px; font: 500 .68rem/1 var(--f-mono); color: var(--cinema-muted); white-space: nowrap; }
+.rc-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; margin: 0; overflow: hidden; border: 1px solid var(--cinema-track); border-radius: 10px; background: var(--cinema-track); }
+.rc-facts div { min-width: 0; padding: .5rem .6rem .55rem; background: var(--cinema-bg); }
+.rc-facts dt { font: 600 .6rem/1 var(--f-mono); letter-spacing: .07em; text-transform: uppercase; color: var(--cinema-muted); }
+.rc-facts dd { margin: .32rem 0 0; font: 500 .8rem/1.25 var(--f-display); color: var(--cinema-ink); }
+.rc-lead { margin: 0; font: 400 .92rem/1.5 var(--f-display); color: var(--cinema-ink); }
+.rc-steps { display: grid; gap: .5rem; margin: 0; padding: 0; list-style: none; counter-reset: step; }
+.rc-steps li { counter-increment: step; display: grid; grid-template-columns: 1.3rem minmax(0, 1fr); gap: .55rem; font: 400 .85rem/1.45 var(--f-display); color: var(--cinema-muted); }
+.rc-steps li::before { content: counter(step); display: grid; place-items: center; width: 1.3rem; height: 1.3rem; border: 1px solid var(--role); border-radius: 50%; color: var(--role); font: 600 .66rem/1 var(--f-mono); }
+.rc-now { display: grid; gap: .65rem; padding: .85rem; border: 1px solid var(--cinema-track); border-radius: 12px; background: #141922; }
+.rc-now h4 { margin: 0; font: 600 .62rem/1.3 var(--f-mono); letter-spacing: .07em; text-transform: uppercase; color: var(--role); }
+.rc-now p { margin: 0; font: 400 .85rem/1.5 var(--f-display); color: var(--cinema-muted); }
+.rc-now p b { color: var(--cinema-ink); font-weight: 600; }
+.rc-thumbs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55rem .5rem; }
+.rc-thumb { --thumb: var(--role); min-width: 0; margin: 0; }
+.rc-thumb[data-role="anchor"] { --thumb: var(--anchor); }
+.rc-thumb[data-role="revisit"] { --thumb: var(--revisit); }
+.rc-thumb[data-role="comp"] { --thumb: var(--comp); }
+.rc-thumb img { width: 100%; aspect-ratio: 16 / 9; border-radius: 6px; outline: 2px solid var(--thumb); outline-offset: -2px; background: #000; transition: outline-width .15s, box-shadow .15s; }
+.rc-thumb.hot img, .rc-thumb:focus-visible img { outline-width: 3px; box-shadow: 0 0 0 3px rgba(255, 255, 255, .14); }
+.rc-thumb:focus-visible { outline: none; }
+.rc-thumb figcaption { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 .4rem; margin-top: .3rem; font: 500 .66rem/1.3 var(--f-mono); color: var(--cinema-muted); }
+.rc-thumb figcaption b { color: var(--cinema-ink); font-weight: 600; }
+.rc-group p { display: flex; align-items: center; gap: .45rem; margin: 0 0 .4rem; font: 600 .74rem/1.2 var(--f-display); color: var(--cinema-ink); }
+.rc-group .rc-thumbs.four { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .35rem; }
+.rc-group .rc-thumb figcaption { font-size: .6rem; }
+.rc-next, .rc-link {
+  justify-self: start;
+  appearance: none;
+  padding: .55rem .95rem;
+  border: 1px solid var(--cinema-track);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--cinema-ink);
+  font: 600 .82rem/1 var(--f-display);
+  cursor: pointer;
+}
+.rc-next:hover, .rc-link:hover { border-color: var(--role); }
+
+/* Sections: a gradient-edged label, a short centered heading and a centered introduction. Every other section sits on a
+   faint band with the aurora's hues in its corners. */
+main > section { scroll-margin-top: 3.5rem; padding-block: clamp(3.25rem, 6.5vw, 5.25rem); }
+main > section:nth-child(even) {
+  background:
+    radial-gradient(48rem 18rem at 8% 0, rgb(214 48 93 / .05), transparent 70%),
+    radial-gradient(48rem 18rem at 92% 100%, rgb(106 76 240 / .06), transparent 70%),
+    var(--band);
+}
+.eyebrow {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  width: fit-content;
+  margin: 0 auto .9rem;
+  padding: .4rem .85rem;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: linear-gradient(var(--plate), var(--plate)) padding-box, var(--grad-line) border-box;
+  font: 700 .72rem/1.2 var(--f-display);
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.eyebrow:not(:has(.glyph))::before { content: ""; width: .42rem; height: .42rem; border-radius: 50%; background: var(--grad); }
+h2.h {
+  max-width: 28ch;
+  margin: 0 auto 1rem;
+  font: 700 clamp(1.75rem, 3.2vw, 2.4rem)/1.2 var(--f-display);
+  letter-spacing: -.012em;
+  text-align: center;
+  text-wrap: balance;
+}
+h2.h em {
+  padding-block: .2em;
+  font-style: normal;
+  background: var(--grad);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+h3 { margin: 0 0 .5rem; font: 700 1.2rem/1.25 var(--f-display); text-wrap: balance; }
+.prose { max-width: var(--measure); margin-inline: auto; }
+.prose p { margin: 0 0 1rem; }
+h2.h + .prose:not(.abstract) { text-align: center; color: var(--ink-2); }
+.lede { max-width: var(--measure); margin: 0 auto; font-size: 1.1rem; text-align: center; color: var(--ink-2); }
+.abstract p { margin: 0; text-align: justify; hyphens: auto; }
+
+/* Highlights under the abstract: the headline numbers count up the first time they come into view */
+.highlights { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; max-width: var(--measure); margin: 2.25rem auto 0; padding: 0; list-style: none; }
+.highlights li { padding: 1.15rem .75rem 1rem; border: 1px solid var(--rule); border-radius: 16px; background: var(--plate); box-shadow: var(--shadow); text-align: center; }
+.highlights b { display: block; width: fit-content; margin-inline: auto; font: 700 clamp(1.55rem, 3vw, 2.1rem)/1.15 var(--f-display); font-variant-numeric: tabular-nums; background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.highlights span { display: block; margin-top: .35rem; font: 500 .85rem/1.3 var(--f-display); letter-spacing: .04em; color: var(--ink-2); }
+
+.parts, .orgs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; margin-top: 2.25rem; }
+.part, .org {
+  display: flex;
+  flex-direction: column;
+  gap: .55rem;
+  min-width: 0;
+  padding: 1.3rem 1.3rem 1.15rem;
+  background: var(--plate);
+  border: 1px solid var(--rule);
+  border-radius: 16px;
+  box-shadow: var(--shadow);
+}
+.parts { counter-reset: part; }
+.part { position: relative; overflow: hidden; counter-increment: part; transition: transform .25s, box-shadow .25s; }
+.part::before { content: ""; position: absolute; inset: 0 0 auto; height: 3px; background: var(--grad); }
+.part::after { content: "0" counter(part); position: absolute; top: 1.15rem; right: 1.25rem; font: 700 1.5rem/1 var(--f-display); background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; opacity: .5; }
+.part:hover { transform: translateY(-3px); box-shadow: var(--shadow-lift); }
+.part .axis, .org .axis { display: flex; align-items: center; gap: .45rem; font: 600 .7rem/1 var(--f-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.part h3 { margin: 0; font-size: 1.3rem; }
+.part p { margin: 0; font-size: .98rem; line-height: 1.55; color: var(--ink-2); }
+.part a { margin-top: auto; padding-top: .5rem; color: var(--link); font: 600 .86rem/1 var(--f-display); text-decoration: none; }
+.part a:hover { text-decoration: underline; }
+.part h3 .w { background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.part p b { color: var(--ink); font-weight: 600; }
+
+.figure { margin: 2.5rem 0 0; }
+.sheet { display: block; background: var(--figure-bg); border: 1px solid var(--rule); border-radius: 16px; padding: clamp(.5rem, 2vw, 1.25rem); box-shadow: var(--shadow); cursor: zoom-in; transition: box-shadow .25s; }
+.sheet:hover { box-shadow: var(--shadow-lift); }
+.sheet img { width: 100%; }
+.figure figcaption a { color: var(--ink-2); }
+.figure figcaption { max-width: var(--measure); margin: .85rem auto 0; font: 400 .9rem/1.5 var(--f-display); text-align: center; color: var(--ink-2); }
+.figure figcaption b { color: var(--ink); font-weight: 650; }
+
+.table-wrap { overflow-x: auto; background: var(--plate); border: 1px solid var(--rule); border-radius: 16px; box-shadow: var(--shadow); }
+table { width: 100%; border-collapse: collapse; font: 400 .92rem/1.4 var(--f-display); }
+caption { text-align: left; }
+th, td { padding: .7rem .95rem; border-bottom: 1px solid var(--rule); text-align: left; vertical-align: top; }
+thead th { font: 600 .7rem/1.2 var(--f-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
+tbody tr:last-child > * { border-bottom: 0; }
+.num { text-align: right; font: 400 .84rem/1.4 var(--f-mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+thead .num { font: 600 .7rem/1.2 var(--f-mono); }
+td b { font-weight: 700; color: var(--ink); }
+tr.ours { background: linear-gradient(90deg, rgb(214 48 93 / .09), rgb(106 76 240 / .07)); }
+tr.ours th { color: var(--accent); font-weight: 700; }
+tbody th { font-weight: 600; white-space: nowrap; }
+.role-name { display: flex; align-items: center; gap: .5rem; }
+
+.split { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: clamp(1.5rem, 4vw, 3rem); align-items: start; margin-top: 2rem; }
+.reader {
+  margin: 0;
+  padding: 1.1rem 1.25rem;
+  background: var(--plate);
+  border: 1px solid var(--rule);
+  border-radius: 16px;
+  box-shadow: var(--shadow);
+  font: 400 .82rem/1.5 var(--f-mono);
+}
+.reader div { display: grid; grid-template-columns: 4.5rem minmax(0, 1fr); gap: .75rem; padding: .35rem 0; }
+.reader div + div { border-top: 1px dashed var(--rule); }
+.reader dt { color: var(--muted); text-transform: uppercase; font-size: .68rem; letter-spacing: .07em; padding-top: .15rem; }
+.reader dd { margin: 0; min-width: 0; }
+.reader .role { color: var(--accent); }
+
+/* Interactive panels */
+.panel { margin-top: 2rem; padding: clamp(1rem, 2.5vw, 1.75rem); background: var(--plate); border: 1px solid var(--rule); border-radius: 16px; box-shadow: var(--shadow); }
+.panel-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem 1.5rem; margin-bottom: 1.4rem; }
+.ctl-label { margin: 0 0 .45rem; font: 600 .7rem/1 var(--f-mono); letter-spacing: .07em; text-transform: uppercase; color: var(--muted); }
+.seg { display: inline-flex; flex-wrap: wrap; gap: 2px; padding: 3px; border: 1px solid var(--rule-strong); border-radius: 999px; }
+.seg button {
+  appearance: none;
+  border: 0;
+  border-radius: 999px;
+  padding: .48rem .75rem;
+  background: transparent;
+  color: var(--ink-2);
+  font: 600 .78rem/1 var(--f-mono);
+  cursor: pointer;
+}
+.seg button:hover { color: var(--ink); }
+.seg button[aria-checked="true"], .seg button[aria-pressed="true"] { background: var(--grad); color: #fff; }
+.facts { display: flex; flex-wrap: wrap; gap: .4rem 1.5rem; margin: 0; font: 400 .8rem/1.4 var(--f-mono); color: var(--ink-2); }
+.facts b { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+
+.dmc-main { display: grid; grid-template-columns: minmax(0, 16rem) minmax(0, 1fr); gap: 1.5rem; align-items: start; }
+.shot { margin: 0; min-width: 0; }
+.shot img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 8px; background: var(--rule); }
+.shot figcaption { margin-top: .45rem; font: 500 .74rem/1.35 var(--f-mono); color: var(--ink-2); }
+.shot figcaption small { display: block; color: var(--muted); font-size: .68rem; }
+.strip, .ops {
+  display: grid;
+  grid-auto-flow: column;
+  gap: .65rem;
+  overflow-x: auto;
+  padding: 4px 4px .35rem;
+  margin: -4px -4px 0;
+}
+.strip { grid-auto-columns: minmax(6.25rem, 1fr); }
+.ops { grid-auto-columns: minmax(7.5rem, 1fr); }
+.thumb { transition: opacity .25s, filter .25s; }
+.thumb img { outline: 2px solid transparent; outline-offset: 2px; }
+.thumb.in img { outline-color: var(--accent); }
+.thumb.out { opacity: .3; filter: grayscale(1); }
+.ops-block { margin-top: 1.6rem; padding-top: 1.4rem; border-top: 1px solid var(--rule); }
+.mini { margin: 0 0 .7rem; font: 400 .88rem/1.45 var(--f-display); color: var(--ink-2); }
+.mini b { color: var(--ink); font-weight: 650; }
+
+.route-top { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.25rem; margin-bottom: 1.25rem; }
+.route-play {
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+  padding: .5rem .85rem;
+  border: 1px solid var(--rule-strong);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink);
+  font: 600 .8rem/1 var(--f-display);
+  cursor: pointer;
+}
+.route-play svg { width: .8rem; height: .8rem; }
+.route-play .i-pause, .route-play[data-state="playing"] .i-play { display: none; }
+.route-play[data-state="playing"] .i-pause { display: block; }
+.route-readout { margin: 0; font: 400 .82rem/1.45 var(--f-mono); color: var(--ink-2); }
+.route-readout b { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+.route-grid {
+  display: grid;
+  grid-template-columns: 8.5rem repeat(10, minmax(0, 1fr)) 14px repeat(10, minmax(0, 1fr));
+  gap: 4px 3px;
+  align-items: center;
+}
+.route-grid .phase { font: 600 .68rem/1.2 var(--f-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); text-align: center; padding-bottom: .35rem; }
+.route-grid .lab { display: flex; align-items: center; gap: .45rem; min-width: 0; font: 500 .76rem/1 var(--f-mono); color: var(--ink-2); white-space: nowrap; }
+.route-grid .lab .short { display: none; }
+.route-grid .cell {
+  height: 1.4rem;
+  border: 1px dashed var(--rule-strong);
+  border-radius: 3px;
+  background: transparent;
+  cursor: pointer;
+}
+.route-grid .cell.on { border-style: solid; border-color: transparent; }
+.route-grid .cell.on.anchor { background: var(--anchor); }
+.route-grid .cell.on.comp { background: var(--comp); }
+.route-grid .cell.on.revisit { background: var(--revisit); }
+.route-grid .cell.now { box-shadow: 0 0 0 2px var(--plate), 0 0 0 4px var(--ink); }
+.route-grid .sep { align-self: stretch; justify-self: center; width: 0; border-left: 1.5px dashed var(--muted); }
+.route-grid .grp { margin-top: .55rem; }
+.route-grid .t { font: 500 .66rem/1 var(--f-mono); color: var(--muted); text-align: center; padding-top: .45rem; white-space: nowrap; }
+.route-grid .t.sep-t { color: var(--ink); font-weight: 600; }
+.route-range { width: 100%; margin: 1.25rem 0 0; accent-color: var(--accent); }
+.route-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; margin-top: 1.5rem; padding-top: 1.25rem; border-top: 1px solid var(--rule); }
+.stat b { display: block; width: fit-content; font: 700 1.6rem/1.15 var(--f-display); font-variant-numeric: tabular-nums; background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.stat span { display: block; margin-top: .3rem; font: 400 .85rem/1.4 var(--f-display); color: var(--ink-2); }
+
+/* Results chart */
+.chart-panel { margin-top: 2.5rem; }
+.chart-controls { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 1rem 2rem; margin-bottom: 1rem; }
+.legend { display: flex; flex-wrap: wrap; gap: .4rem; }
+.legend button {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+  padding: .4rem .7rem .4rem .55rem;
+  border: 1px solid var(--rule-strong);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink);
+  font: 600 .8rem/1 var(--f-display);
+  cursor: pointer;
+}
+.legend button[aria-pressed="false"] { color: var(--muted); border-style: dashed; }
+.legend button[aria-pressed="false"] svg { opacity: .35; }
+.legend svg { width: 26px; height: 12px; flex: none; }
+.chart-box { position: relative; max-width: 52rem; }
+.chart-box svg { display: block; width: 100%; height: auto; overflow: visible; }
+.chart-box .grid-line { stroke: var(--rule); stroke-width: 1; }
+.chart-box .axis-line { stroke: var(--rule-strong); stroke-width: 1; }
+.chart-box .tick { fill: var(--muted); font: 500 11px var(--f-mono); }
+.chart-box .axis-title { fill: var(--muted); font: 500 11px var(--f-mono); letter-spacing: .04em; }
+.chart-box .dlabel { fill: var(--ink-2); font: 600 12px var(--f-display); }
+.chart-box .cross { stroke: var(--ink-2); stroke-width: 1; stroke-dasharray: 3 3; }
+.chart-box .hit { fill: transparent; cursor: crosshair; }
+.chart-box .hit:focus { outline: none; }
+.chart-box .hit:focus-visible { fill: var(--accent-wash); }
+.tip {
+  position: absolute;
+  top: 0;
+  z-index: 2;
+  min-width: 11.5rem;
+  padding: .6rem .75rem;
+  background: var(--plate);
+  border: 1px solid var(--rule-strong);
+  border-radius: 10px;
+  box-shadow: var(--shadow);
+  pointer-events: none;
+  font: 400 .78rem/1.35 var(--f-display);
+}
+.tip h4 { margin: 0 0 .4rem; font: 600 .68rem/1.2 var(--f-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.tip div { display: grid; grid-template-columns: 14px minmax(0, 1fr) auto; align-items: center; gap: .5rem; padding: .12rem 0; }
+.tip svg { width: 12px; height: 12px; }
+.tip span:last-child { font: 500 .78rem/1.3 var(--f-mono); font-variant-numeric: tabular-nums; }
+details.bins { margin-top: .9rem; }
+details.bins summary { cursor: pointer; font: 600 .82rem/1.4 var(--f-display); color: var(--ink-2); }
+details.bins .table-wrap { margin-top: .75rem; }
+
+.re10k { margin-top: clamp(3rem, 6vw, 4.5rem); }
+
+/* Code and citation */
+.code-block { position: relative; margin: 1.5rem 0 0; }
+pre.code {
+  margin: 0;
+  padding: 1.1rem 1.25rem;
+  overflow-x: auto;
+  background: var(--cinema-bg);
+  color: var(--cinema-ink);
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  font-size: .82rem;
+  line-height: 1.7;
+}
+.copy {
+  position: absolute;
+  top: .6rem;
+  right: .6rem;
+  padding: .4rem .65rem;
+  border: 1px solid var(--cinema-track);
+  border-radius: 6px;
+  background: var(--cinema-bg);
+  color: var(--cinema-ink);
+  font: 600 .72rem/1 var(--f-mono);
+  cursor: pointer;
+}
+.copy:hover { border-color: var(--cinema-muted); }
+
+/* Lab and university: one row of compact cards like the question cards, each logo on a box that stays white in both themes, like the figure sheets */
+.orgs { gap: clamp(.5rem, 1.5vw, 1rem); margin-top: 1.25rem; }
+.org { gap: clamp(.4rem, 1vw, .6rem); padding: clamp(.45rem, 1.4vw, .9rem); color: inherit; text-decoration: none; transition: border-color .2s ease, transform .2s ease; }
+.org:hover { border-color: var(--rule-strong); transform: translateY(-2px); }
+.org .axis { justify-content: space-between; }
+.org:hover .axis span { color: var(--accent); }
+.org-art { display: block; height: clamp(3rem, 9vw, 6.5rem); padding: .25rem; background: var(--figure-bg); border-radius: 10px; }
+.org-art img { width: 100%; height: 100%; object-fit: contain; }
+
+footer { padding-block: 2rem 3rem; background: var(--grad) top / 100% 1px no-repeat; font: 400 .85rem/1.5 var(--f-display); text-align: center; color: var(--muted); }
+footer .wrap { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem 1.5rem; }
+
+/* Scroll reveal: the script adds these when motion is allowed, and removes them once a block is in place */
+.reveal { opacity: 0; transform: translateY(18px); transition: opacity .7s ease, transform .7s cubic-bezier(.2, .7, .2, 1); transition-delay: var(--delay, 0s); }
+.reveal.in { opacity: 1; transform: none; }
+footer a { color: var(--ink-2); }
+
+@media (max-width: 56rem) {
+  .split, .dmc-main { grid-template-columns: minmax(0, 1fr); }
+  .loop-grid { grid-template-columns: minmax(0, 1fr); grid-template-areas: "screen" "controls" "memory" "side" "moments"; }
+  .memory { width: 100%; max-width: 30rem; margin-inline: auto; }
+  .loop-side { grid-template-columns: minmax(0, 15rem) minmax(0, 1fr); align-items: start; }
+  .loop-side .leg { grid-column: 1 / -1; }
+  .parts { grid-template-columns: minmax(0, 1fr); }
+  .roles-grid { grid-template-columns: minmax(0, 1fr); }
+  .roles-view { position: static; }
+  .roles-stage { aspect-ratio: 4 / 3; }
+  .roles-card { max-width: 42rem; }
+  .rc-thumbs.four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .clips { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 40rem) {
+  .topnav-links a:nth-child(n+4) { display: none; }
+  .authors { font-size: 1.05rem; }
+  .abstract p { text-align: left; }
+  .highlights { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .reel-hud { gap: .3rem .6rem; padding: .55rem .65rem .65rem; }
+  .reel-leg { font-size: .58rem; letter-spacing: .04em; }
+  .panel-labels { font-size: .74rem; }
+  .panel-labels .long { display: none; }
+  .panel-labels .short { display: inline; }
+  .screen .keys:not([data-panel="3"]) { display: none; }
+  .reel-screen .keys { left: calc(50% + .4rem); bottom: .4rem; }
+  .reel-tag { top: .4rem; left: .4rem; padding: .22rem .45rem; font-size: .66rem; }
+  .reel-tag.ours { left: calc(50% + .4rem); }
+  .reel-toggle { top: .35rem; right: .35rem; width: 1.7rem; height: 1.7rem; }
+  .reel-facts { margin-top: 1.35rem; }
+  .reel-facts li { padding-inline: .45rem; }
+  .reel-facts span { font-size: .76rem; }
+  .controls { grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "play readout speed" "track track track"; }
+  .clips { gap: .5rem; }
+  .route-grid { grid-template-columns: 3.4rem repeat(10, minmax(0, 1fr)) 8px repeat(10, minmax(0, 1fr)); gap: 3px 2px; }
+  .route-grid .lab .long { display: none; }
+  .route-grid .lab .short { display: inline; }
+  .route-grid .cell { height: 1rem; }
+  .route-grid .t.mid { visibility: hidden; }
+  .route-stats { grid-template-columns: minmax(0, 1fr); }
+  .loop-side { grid-template-columns: minmax(0, 1fr); }
+  .map { max-width: 100%; }
+  .tag { font-size: .72rem; }
+  #loop .ticks .odd { display: none; }
+  .roles-head { gap: .6rem; }
+  .rc-facts { grid-template-columns: minmax(0, 1fr); }
+  .rc-facts div { display: grid; grid-template-columns: 4.6rem minmax(0, 1fr); align-items: baseline; gap: .5rem; }
+  .rc-facts dd { margin: 0; }
+  .rc-thumbs.four { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .rc-group .rc-thumbs.four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .roles-hint { display: none; }
+  .org .axis { font-size: .58rem; letter-spacing: .04em; }
+  .org .axis span { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<nav class="topnav" aria-label="Sections">
+  <div class="wrap">
+    <a class="topnav-brand" href="#top"><picture><source media="(max-width: 40rem)" srcset="static/images/w4mem_logo.svg" width="252" height="232"><img src="static/images/w4mem_wordmark.svg" width="957" height="232" alt="W⁴Mem"></picture></a>
+    <div class="topnav-links">
+      <a href="#abstract">Abstract</a>
+      <a href="#method">Method</a>
+      <a href="#loop">Long rollouts</a>
+      <a href="#results">Results</a>
+      <a href="#citation">BibTeX</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap hero-grid">
+    <h1 class="headline"><img class="name" src="static/images/w4mem_wordmark.svg" width="957" height="232" alt="W⁴Mem:"> Relevance, Reliability, and Timing <span>for Long-Horizon</span> Video World Memory</h1>
+    <p class="venue">ICLR 2027</p>
+    <div class="hero-copy">
+      <p class="authors">
+        <span><a href="https://github.com/TLDBN">Bonan Ding</a><sup>1</sup></span>,
+        <span><a href="https://amshaker.github.io/">Abdelrahman M. Shaker</a><sup>1</sup></span>,
+        <span><a href="https://www.crcv.ucf.edu/person/mubarak-shah/">Mubarak Shah</a><sup>2</sup></span>,
+        <span><a href="https://salman-h-khan.github.io/">Salman Khan</a><sup>1</sup></span>,
+        <span><a href="https://scholar.google.es/citations?user=zvaeYnUAAAAJ&amp;hl=en">Fahad Shahbaz Khan</a><sup>1,3</sup></span>
+      </p>
+      <p class="affil"><span><sup>1</sup>Mohamed bin Zayed University of Artificial Intelligence</span><span><sup>2</sup>University of Central Florida</span><span><sup>3</sup>Linköping University</span></p>
+      <nav class="links" aria-label="Paper resources">
+        <a class="btn" href="https://arxiv.org/abs/2612.35621">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 1.75h5.5L13 5.25v9H4z"/><path d="M9.25 1.75v3.75H13M6.5 8.5h4M6.5 11h4"/></svg>
+          Paper
+        </a>
+        <a class="btn" href="https://github.com/TLDBN/W4Mem">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M5.5 4.5 2 8l3.5 3.5M10.5 4.5 14 8l-3.5 3.5"/></svg>
+          Code
+        </a>
+        <a class="btn" href="https://huggingface.co/BonanDing/W4Mem">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M8 1.75 13.75 5v6L8 14.25 2.25 11V5z"/><path d="M2.25 5 8 8.25 13.75 5M8 8.25v6"/></svg>
+          Weights
+        </a>
+        <a class="btn" href="#citation">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 4.5h3.5V8c0 2-1 3.25-3 3.75M9.5 4.5H13V8c0 2-1 3.25-3 3.75"/></svg>
+          BibTeX
+        </a>
+      </nav>
+    </div>
+    <figure class="reel">
+      <div class="reel-screen">
+        <div class="reel-view">
+          <video class="on" muted playsinline preload="auto" poster="static/teaser/savanna-041.jpg" src="static/teaser/savanna-041-0.mp4" aria-label="Ground truth beside W4Mem generating 10,000 frames of a Minecraft savanna while the player walks back and forth along the recorded path"></video>
+          <video muted playsinline preload="auto" aria-hidden="true"></video>
+          <span class="reel-tag">Ground truth</span>
+          <span class="reel-tag ours">W<sup class="p">4</sup>Mem</span>
+          <button class="reel-toggle" type="button" data-state="paused" aria-label="Play">
+            <svg class="i-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11l9-5.5z" fill="currentColor"/></svg>
+            <svg class="i-pause" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5h3v11H4zM9 2.5h3v11H9z" fill="currentColor"/></svg>
+          </button>
+          <div class="keys" aria-hidden="true"><div class="keypad"><kbd data-bit="1">W</kbd><kbd data-bit="4">A</kbd><kbd data-bit="2">S</kbd><kbd data-bit="8">D</kbd></div><div class="keypad"><kbd data-bit="16">↑</kbd><kbd data-bit="64">←</kbd><kbd data-bit="32">↓</kbd><kbd data-bit="128">→</kbd></div></div>
+        </div>
+        <div class="reel-hud" aria-hidden="true">
+          <p class="reel-count"><b id="reel-step">1</b>/ 10,000 generated</p>
+          <p class="reel-leg" id="reel-leg">New terrain</p>
+          <div class="reel-progress"><i id="reel-fill"></i></div>
+        </div>
+      </div>
+      <div class="reel-bar">
+        <div class="reel-scenes" role="group" aria-label="Scene">
+          <button type="button" aria-pressed="true" data-key="savanna-041"><img src="static/teaser/savanna-041-thumb.jpg" width="192" height="108" alt=""><span>Savanna</span><i></i></button>
+          <button type="button" aria-pressed="false" data-key="iceplains-008"><img src="static/teaser/iceplains-008-thumb.jpg" width="192" height="108" alt=""><span>Ice plains</span><i></i></button>
+          <button type="button" aria-pressed="false" data-key="desert-038"><img src="static/teaser/desert-038-thumb.jpg" width="192" height="108" alt=""><span>Desert</span><i></i></button>
+          <button type="button" aria-pressed="false" data-key="plains-029"><img src="static/teaser/plains-029-thumb.jpg" width="192" height="108" alt=""><span>Plains</span><i></i></button>
+        </div>
+        <div class="speed" role="group" aria-label="Playback speed">
+          <button type="button" data-rate="1" aria-pressed="false">1×</button>
+          <button type="button" data-rate="2" aria-pressed="false">2×</button>
+          <button type="button" data-rate="4" aria-pressed="false">4×</button>
+          <button type="button" data-rate="8" aria-pressed="true">8×</button>
+        </div>
+      </div>
+      <ul class="reel-facts">
+        <li><b data-to="10000" data-unit="+">10,000+</b><span>frames generated in one rollout</span></li>
+        <li><b data-to="8">8</b><span>passes over the same terrain</span></li>
+        <li><b data-to="9998">9,998</b><span>frames between the first and last visit</span></li>
+      </ul>
+      <figcaption>W<sup class="p">4</sup>Mem observes 600 frames, then autoregressively generates 10,000 more while the player walks back and forth along the recorded path.</figcaption>
+    </figure>
+  </div>
+</header>
+
+<main id="main">
+  <section id="abstract" aria-labelledby="abstract-title">
+    <div class="wrap">
+      <p class="eyebrow">Abstract</p>
+      <h2 class="h" id="abstract-title">Memory that is relevant, reliable and read at the right time</h2>
+      <div class="prose abstract">
+        <p>Video world models can generate realistic short sequences but often lose scene identity over long rollouts. As early observations leave the local context, the model relies only on its own imperfect predictions. Current methods use memory beyond the local context to support longer-term generation, but mainly focus on how past information is stored or retrieved. We instead study three factors that affect how memory is used during generation, namely relevance, reliability, and timing. We propose W<sup class="p">4</sup>Mem to jointly address these three issues. W<sup class="p">4</sup>Mem retrieves memory into three roles: anchors from the prefix input, revisits that cover the target view, and complementary views. A unified reader then combines these memories with role and geometry. During training, we distort memory based on the target noise level, showing the model imperfect memory without requiring real rollouts. We also control when each memory is read based on its role at the current noise level. When using the same backbone and memory budget as the baseline, our W<sup class="p">4</sup>Mem reduces MSE by 36.1%, LPIPS by 35.6%, and FID by 82.0%, while improving PSNR by 3.68&nbsp;dB on 500-frame Minecraft rollouts, averaged over 2 seeds. W<sup class="p">4</sup>Mem also achieves state-of-the-art performance on a 300-frame RealEstate10K loop with 100 frames forward and 200 frames back. Our extensive experiments show that long-horizon consistency depends not only on retaining memory, but also on its relevance, reliability, and timing.</p>
+      </div>
+      <ul class="highlights">
+        <li><b data-to="36.1" data-sign="−" data-unit="%">−36.1%</b><span>MSE</span></li>
+        <li><b data-to="35.6" data-sign="−" data-unit="%">−35.6%</b><span>LPIPS</span></li>
+        <li><b data-to="82.0" data-sign="−" data-unit="%">−82.0%</b><span>FID</span></li>
+        <li><b data-to="3.68" data-sign="+" data-unit=" dB">+3.68 dB</b><span>PSNR</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="method" aria-labelledby="method-title">
+    <div class="wrap">
+      <p class="eyebrow">Method</p>
+      <h2 class="h" id="method-title"><em>Which</em>&nbsp;frames, <em>what</em>&nbsp;fidelity, <em>when</em>&nbsp;to&nbsp;read</h2>
+      <div class="prose">
+        <p class="lede">Long-horizon memory comes down to relevance, reliability and timing. W<sup class="p">4</sup>Mem answers each question with one component, and all three feed one memory reader in every DiT block.</p>
+      </div>
+      <div class="parts">
+        <article class="part">
+          <p class="axis"><i class="glyph anchor"></i><i class="glyph comp"></i><i class="glyph revisit"></i>Relevance</p>
+          <h3><span class="w">Which</span> frames to retrieve?</h3>
+          <p><b>Role-factorized retrieval</b> keeps anchors from the observed prefix, revisits that cover the target view, and complementary views of the same area from other poses.</p>
+          <a href="#relevance">Memory roles ↓</a>
+        </article>
+        <article class="part">
+          <p class="axis">Reliability</p>
+          <h3><span class="w">What</span> fidelity to train with?</h3>
+          <p><b>Diffused memory conditioning</b> corrupts memory by the target's noise level, so the model learns to use imperfect memory without rollouts.</p>
+          <a href="#reliability">DMC samples ↓</a>
+        </article>
+        <article class="part">
+          <p class="axis">Timing</p>
+          <h3><span class="w">When</span> to read each role?</h3>
+          <p><b>Denoising-stage routing</b> reads anchors at high noise, complementary views at low noise and revisits at every step; unread memory is skipped.</p>
+          <a href="#timing">Routing steps ↓</a>
+        </article>
+      </div>
+      <figure class="figure">
+        <a class="sheet" href="static/images/method-full.png" target="_blank" rel="noopener">
+          <img src="static/images/method.jpg" width="2604" height="958" alt="W4Mem pipeline: role-factorized retrieval of anchors, complementary views and revisits from the causal history; denoising-stage routing; diffused memory conditioning; and a unified memory reader inside every DiT block.">
+        </a>
+        <figcaption><b>Overview.</b> Retrieved roles, routed by denoising step and corrupted in training by DMC, feed one memory reader in every DiT block. <a href="static/images/method-full.png" target="_blank" rel="noopener">Full resolution</a></figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section id="loop" aria-labelledby="loop-title">
+    <div class="wrap">
+      <div class="sec-intro">
+        <p class="eyebrow">10,000-frame loop</p>
+        <h2 class="h" id="loop-title">Extending autoregressive interactive world models to <em>10,000+&nbsp;frames</em> of stable generation, with scenes that <em>stay consistent when revisited</em></h2>
+        <p class="lede">After 600 observed frames, W<sup class="p">4</sup>Mem generates 10,000 more as the player walks back and forth along the recorded path. Terrain it invents on the way out comes back into view up to 9,998 frames later.</p>
+      </div>
+      <div class="cinema">
+        <div class="cinema-head">
+          <div class="loop-pick" id="loop-clips" role="group" aria-label="Test clip" hidden></div>
+          <p>600 observed → 10,000 generated</p>
+        </div>
+        <div class="loop-grid">
+          <div class="loop-screen">
+            <video class="on" muted playsinline preload="metadata" aria-label="Ground truth beside W4Mem over 10,000 generated frames along a loop"></video>
+            <video muted playsinline preload="metadata" aria-label="Ground truth beside W4Mem over 10,000 generated frames along a loop" aria-hidden="true"></video>
+            <span class="tag gt">Ground truth</span>
+            <span class="tag ours">W<sup class="p">4</sup>Mem</span>
+            <div class="keys" aria-hidden="true"><div class="keypad"><kbd data-bit="1">W</kbd><kbd data-bit="4">A</kbd><kbd data-bit="2">S</kbd><kbd data-bit="8">D</kbd></div><div class="keypad"><kbd data-bit="16">↑</kbd><kbd data-bit="64">←</kbd><kbd data-bit="32">↓</kbd><kbd data-bit="128">→</kbd></div></div>
+          </div>
+          <div class="memory">
+            <p class="mem-title">Memory read for this frame</p>
+            <div class="mem-grid">
+              <p class="mem-role"><i class="glyph anchor"></i>Anchors<small>t ≥ 500</small></p>
+              <p class="mem-role"><i class="glyph revisit"></i>Revisits<small>every step</small></p>
+              <figure class="mem" data-role="anchor"><div class="mem-img"></div><figcaption></figcaption></figure>
+              <figure class="mem" data-role="anchor"><div class="mem-img"></div><figcaption></figcaption></figure>
+              <figure class="mem" data-role="revisit"><div class="mem-img"></div><figcaption></figcaption></figure>
+              <figure class="mem" data-role="revisit"><div class="mem-img"></div><figcaption></figcaption></figure>
+              <p class="mem-role wide"><i class="glyph comp"></i>Complementary views<small>t &lt; 500</small></p>
+              <figure class="mem" data-role="comp"><div class="mem-img"></div><figcaption></figcaption></figure>
+              <figure class="mem" data-role="comp"><div class="mem-img"></div><figcaption></figcaption></figure>
+              <figure class="mem" data-role="comp"><div class="mem-img"></div><figcaption></figcaption></figure>
+              <figure class="mem" data-role="comp"><div class="mem-img"></div><figcaption></figcaption></figure>
+            </div>
+          </div>
+          <div class="loop-side">
+            <p class="leg" id="loop-leg"></p>
+            <svg class="map" id="loop-map" viewBox="0 0 320 320" role="img" aria-label="Top view of the recorded path with the current camera position"></svg>
+            <div class="map-keys">
+              <ul class="map-key">
+                <li><i class="k-obs"></i>Observed part (600 frames)</li>
+                <li><i class="k-new"></i>Rest of the recorded path</li>
+                <li><i class="k-start"></i>First observed frame</li>
+                <li><i class="k-end"></i>End of the recording</li>
+              </ul>
+              <ul class="map-key">
+                <li><i class="k-now"></i>Camera now</li>
+                <li><i class="k-anchor"></i>Anchor</li>
+                <li><i class="k-comp"></i>Complementary view</li>
+                <li><i class="k-revisit"></i>Revisit</li>
+              </ul>
+            </div>
+          </div>
+          <div class="controls">
+            <button class="play" type="button" data-state="paused" aria-label="Play">
+              <svg class="i-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11l9-5.5z" fill="currentColor"/></svg>
+              <svg class="i-pause" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5h3v11H4zM9 2.5h3v11H9z" fill="currentColor"/></svg>
+            </button>
+            <div class="track">
+              <div class="legs" aria-hidden="true">
+                <span style="left:4.00%">out</span>
+                <i style="left:8.01%"></i>
+                <span style="left:15.01%">back</span>
+                <i style="left:22.01%"></i>
+                <span style="left:29.01%">out</span>
+                <i style="left:36.01%"></i>
+                <span style="left:43.01%">back</span>
+                <i style="left:50.01%"></i>
+                <span style="left:57.01%">out</span>
+                <i style="left:64.01%"></i>
+                <span style="left:71.01%">back</span>
+                <i style="left:78.01%"></i>
+                <span style="left:85.01%">out</span>
+                <i style="left:92.01%"></i>
+                <span style="left:96.01%">back</span>
+              </div>
+              <div class="regions" id="loop-regions" aria-hidden="true"></div>
+              <input class="scrub" type="range" min="1" max="10000" step="1" value="1" aria-label="Generated frame">
+              <div class="ticks" aria-hidden="true">
+                <span style="left:0">1</span>
+                <span class="odd" style="left:24.99%">2,500</span>
+                <span style="left:49.99%">5,000</span>
+                <span class="odd" style="left:75.00%">7,500</span>
+                <span style="left:100%">10,000</span>
+              </div>
+            </div>
+            <p class="readout">frame <b>1</b> / 10,000</p>
+            <div class="speed" role="group" aria-label="Playback speed">
+              <button type="button" data-rate="1" aria-pressed="true">1×</button>
+              <button type="button" data-rate="2" aria-pressed="false">2×</button>
+              <button type="button" data-rate="4" aria-pressed="false">4×</button>
+            </div>
+          </div>
+          <div class="moments" role="group" aria-label="Jump to">
+            <button type="button" data-frame="801">Turns at the end of the recording<small>frame 801</small></button>
+            <button type="button" data-frame="1602">Re-enters the observed part<small>frame 1,602</small></button>
+            <button type="button" data-frame="2201">Back at the first observed frame<small>frame 2,201</small></button>
+            <button type="button" data-frame="9202">Last pass back over generated terrain<small>frame 9,202</small></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="rollouts" aria-labelledby="player-title">
+    <div class="wrap">
+      <div class="sec-intro">
+        <p class="eyebrow">500-frame long rollout benchmark</p>
+        <h2 class="h" id="player-title"><em>W<sup class="p">4</sup>Mem</em> holds the scene for all 500 frames</h2>
+        <p class="lede">Each model observes 600 frames and generates the next 500 from the recorded actions, shown as keys in the videos.</p>
+      </div>
+      <div class="cinema">
+        <div class="cinema-head">
+          <p class="clip-now" id="clip-id">Ice plains · snowy hills</p>
+          <p>600 observed → 500 generated</p>
+        </div>
+        <div class="panel-labels" aria-hidden="true">
+          <span><span class="long">Ground truth</span><span class="short">GT</span></span>
+          <span>WorldMem</span>
+          <span class="ours">W<sup class="p">4</sup>Mem</span>
+        </div>
+        <div class="screen">
+          <video muted loop playsinline preload="metadata" poster="static/videos/iceplains-030.jpg" src="static/videos/iceplains-030.mp4" aria-label="Ground truth, WorldMem and W4Mem side by side over 500 generated frames"></video>
+          <div class="keys" data-panel="1" aria-hidden="true"><div class="keypad"><kbd data-bit="1">W</kbd><kbd data-bit="4">A</kbd><kbd data-bit="2">S</kbd><kbd data-bit="8">D</kbd></div><div class="keypad"><kbd data-bit="16">↑</kbd><kbd data-bit="64">←</kbd><kbd data-bit="32">↓</kbd><kbd data-bit="128">→</kbd></div></div>
+          <div class="keys" data-panel="2" aria-hidden="true"><div class="keypad"><kbd data-bit="1">W</kbd><kbd data-bit="4">A</kbd><kbd data-bit="2">S</kbd><kbd data-bit="8">D</kbd></div><div class="keypad"><kbd data-bit="16">↑</kbd><kbd data-bit="64">←</kbd><kbd data-bit="32">↓</kbd><kbd data-bit="128">→</kbd></div></div>
+          <div class="keys" data-panel="3" aria-hidden="true"><div class="keypad"><kbd data-bit="1">W</kbd><kbd data-bit="4">A</kbd><kbd data-bit="2">S</kbd><kbd data-bit="8">D</kbd></div><div class="keypad"><kbd data-bit="16">↑</kbd><kbd data-bit="64">←</kbd><kbd data-bit="32">↓</kbd><kbd data-bit="128">→</kbd></div></div>
+        </div>
+        <div class="controls">
+          <button class="play" type="button" data-state="paused" aria-label="Play">
+            <svg class="i-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11l9-5.5z" fill="currentColor"/></svg>
+            <svg class="i-pause" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5h3v11H4zM9 2.5h3v11H9z" fill="currentColor"/></svg>
+          </button>
+          <div class="track">
+            <input class="scrub" type="range" min="1" max="500" step="1" value="1" aria-label="Generated frame">
+            <div class="ticks" aria-hidden="true">
+              <span style="left:0">1</span>
+              <span style="left:19.84%">100</span>
+              <span style="left:39.88%">200</span>
+              <span style="left:59.92%">300</span>
+              <span style="left:79.96%">400</span>
+              <span style="left:100%">500</span>
+            </div>
+          </div>
+          <p class="readout">frame <b>1</b> / 500</p>
+          <div class="speed" role="group" aria-label="Playback speed">
+            <button type="button" data-rate="0.5" aria-pressed="false">0.5×</button>
+            <button type="button" data-rate="1" aria-pressed="true">1×</button>
+            <button type="button" data-rate="2" aria-pressed="false">2×</button>
+          </div>
+        </div>
+        <div class="clips" role="group" aria-label="Test clip">
+          <button class="clip" type="button" aria-pressed="true" data-key="iceplains-030"><img src="static/videos/iceplains-030-thumb.jpg" alt=""><span>Ice plains</span><small>snowy hills</small></button>
+          <button class="clip" type="button" aria-pressed="false" data-key="desert-038"><img src="static/videos/desert-038-thumb.jpg" alt=""><span>Desert</span><small>sandstone ridge</small></button>
+          <button class="clip" type="button" aria-pressed="false" data-key="plains-029"><img src="static/videos/plains-029-thumb.jpg" alt=""><span>Plains</span><small>tall grass</small></button>
+          <button class="clip" type="button" aria-pressed="false" data-key="savanna-021"><img src="static/videos/savanna-021-thumb.jpg" alt=""><span>Savanna</span><small>dry grass</small></button>
+          <button class="clip" type="button" aria-pressed="false" data-key="desert-016"><img src="static/videos/desert-016-thumb.jpg" alt=""><span>Desert</span><small>cacti</small></button>
+          <button class="clip" type="button" aria-pressed="false" data-key="plains-011"><img src="static/videos/plains-011-thumb.jpg" alt=""><span>Plains</span><small>oak trees</small></button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="relevance" aria-labelledby="relevance-title">
+    <div class="wrap">
+      <p class="eyebrow"><i class="glyph anchor"></i><i class="glyph comp"></i><i class="glyph revisit"></i>Relevance</p>
+      <h2 class="h" id="relevance-title">Three memory roles, one reader</h2>
+      <div class="prose">
+        <p>Each generated frame reads eight earlier frames: two anchors, two revisits and four complementary views, each picked by its own pose-based rule. The scene replays the release code on three frames of the savanna loop above.</p>
+      </div>
+      <div class="cinema roles" id="roles">
+        <div class="roles-head">
+          <div class="roles-tabs" role="tablist" aria-label="Memory role">
+            <button type="button" role="tab" id="roles-tab-anchor" data-stage="anchor" aria-selected="true" aria-controls="roles-card"><span class="n">1</span><i class="glyph anchor"></i>Anchors</button>
+            <button type="button" role="tab" id="roles-tab-revisit" data-stage="revisit" aria-selected="false" aria-controls="roles-card" tabindex="-1"><span class="n">2</span><i class="glyph revisit"></i>Revisits</button>
+            <button type="button" role="tab" id="roles-tab-comp" data-stage="comp" aria-selected="false" aria-controls="roles-card" tabindex="-1"><span class="n">3</span><i class="glyph comp"></i>Complementary</button>
+            <button type="button" role="tab" id="roles-tab-all" data-stage="all" aria-selected="false" aria-controls="roles-card" tabindex="-1"><span class="n">4</span>All eight</button>
+          </div>
+          <div class="roles-moments" role="group" aria-label="Target frame">
+            <button type="button" data-moment="0" aria-pressed="true">Out, new terrain<small>frame 452</small></button>
+            <button type="button" data-moment="1" aria-pressed="false">Back, its own terrain<small>frame 1,229</small></button>
+            <button type="button" data-moment="2" aria-pressed="false">Back, observed part<small>frame 2,188</small></button>
+          </div>
+        </div>
+        <div class="roles-grid">
+          <div class="roles-view">
+            <div class="roles-stage">
+              <img class="roles-poster" src="static/roles/poster-anchor.jpg" width="1280" height="1024" alt="The recorded camera path with the target camera and the memory cameras of the selected role.">
+              <canvas role="img" aria-label="3D view of the recorded camera path."></canvas>
+              <div class="roles-labels" aria-hidden="true"></div>
+              <div class="roles-tools">
+                <button type="button" data-tool="reset" aria-label="Reset view" title="Reset view"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.2 6.2A5 5 0 1 1 3 9.6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M2.5 2.8v3.6h3.6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+                <button type="button" data-tool="in" aria-label="Zoom in" title="Zoom in"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
+                <button type="button" data-tool="out" aria-label="Zoom out" title="Zoom out"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
+              </div>
+              <p class="roles-hint">Drag to orbit · ⌘ or Ctrl + scroll to zoom</p>
+              <p class="roles-static">A still of frame 452: the interactive view needs WebGL.</p>
+            </div>
+            <ul class="roles-key" aria-hidden="true"></ul>
+          </div>
+          <article class="roles-card" id="roles-card" role="tabpanel" aria-live="polite"></article>
+        </div>
+      </div>
+      <div class="split">
+        <div class="prose">
+          <h3>One reader for all roles</h3>
+          <p>In every DiT block, target tokens attend to the active memory through one reader. Its keys carry each patch's role and camera ray in the target's frame: why it was retrieved and where it was seen from.</p>
+        </div>
+        <div>
+          <dl class="reader" aria-label="Unified memory reader">
+            <div><dt>query</dt><dd>W<sub>Q</sub> · target token</dd></div>
+            <div><dt>key</dt><dd>W<sub>K</sub> · (memory token + <span class="role">role embedding</span> + W<sub>g</sub> · Plücker ray)</dd></div>
+            <div><dt>value</dt><dd>W<sub>V</sub> · memory token</dd></div>
+            <div><dt>logit</dt><dd>q·k / √d − log(active frames of that role)</dd></div>
+          </dl>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="reliability" aria-labelledby="reliability-title">
+    <div class="wrap">
+      <p class="eyebrow">Reliability</p>
+      <h2 class="h" id="reliability-title">Training with the memory it will see at inference</h2>
+      <div class="prose">
+        <p>Training sees ground-truth memory; at inference, memory past the observed prefix is the model's own imperfect output. Diffused memory conditioning (DMC) closes this gap without rollouts by noising each slot to a level between t&nbsp;=&nbsp;14 and the cleanest target frame's, so memory is never noisier than the frames it supports. A quarter of the slots stay clean.</p>
+      </div>
+      <div class="panel" id="dmc">
+        <div class="panel-head">
+          <div>
+            <p class="ctl-label" id="dmc-label">Target noise level t</p>
+            <div class="seg" role="radiogroup" aria-labelledby="dmc-label">
+              <button type="button" role="radio" aria-checked="false" data-t="150">150</button>
+              <button type="button" role="radio" aria-checked="false" data-t="300">300</button>
+              <button type="button" role="radio" aria-checked="false" data-t="450">450</button>
+              <button type="button" role="radio" aria-checked="true" data-t="600">600</button>
+              <button type="button" role="radio" aria-checked="false" data-t="750">750</button>
+              <button type="button" role="radio" aria-checked="false" data-t="900">900</button>
+            </div>
+          </div>
+          <p class="facts" aria-live="polite">
+            <span>memory t ∈ <b id="dmc-range">[14, 600]</b></span>
+            <span>log-SNR ~ U<b id="dmc-snr">[−0.67, 5.36]</b></span>
+            <span>structured severity ≤ <b id="dmc-sev">0.30</b></span>
+          </p>
+        </div>
+        <div class="dmc-main">
+          <figure class="shot">
+            <img id="dmc-target" src="static/dmc/target-t600.jpg" alt="The target frame with Gaussian noise at the selected level.">
+            <figcaption>Target frame at <b id="dmc-target-t">t = 600</b><small>what the denoiser receives</small></figcaption>
+          </figure>
+          <div>
+            <p class="mini">Gaussian noise on one memory slot. Outlined levels can be drawn for this target; dimmed ones are noisier than it.</p>
+            <div class="strip" id="dmc-strip">
+              <figure class="shot thumb"><img src="static/dmc/memory-t014.jpg" alt="Memory frame at t = 14."><figcaption>t = 14<small>clean</small></figcaption></figure>
+              <figure class="shot thumb"><img src="static/dmc/memory-t150.jpg" alt="Memory frame at t = 150."><figcaption>t = 150<small>&nbsp;</small></figcaption></figure>
+              <figure class="shot thumb"><img src="static/dmc/memory-t300.jpg" alt="Memory frame at t = 300."><figcaption>t = 300<small>&nbsp;</small></figcaption></figure>
+              <figure class="shot thumb"><img src="static/dmc/memory-t450.jpg" alt="Memory frame at t = 450."><figcaption>t = 450<small>&nbsp;</small></figcaption></figure>
+              <figure class="shot thumb"><img src="static/dmc/memory-t600.jpg" alt="Memory frame at t = 600."><figcaption>t = 600<small>&nbsp;</small></figcaption></figure>
+              <figure class="shot thumb"><img src="static/dmc/memory-t750.jpg" alt="Memory frame at t = 750."><figcaption>t = 750<small>&nbsp;</small></figcaption></figure>
+              <figure class="shot thumb"><img src="static/dmc/memory-t900.jpg" alt="Memory frame at t = 900."><figcaption>t = 900<small>&nbsp;</small></figcaption></figure>
+            </div>
+          </div>
+        </div>
+        <div class="ops-block">
+          <p class="mini">Each corrupted slot also gets one or two <b>structured corruptions</b> before the noise, shown at the strongest severity this target allows:</p>
+          <div class="ops">
+            <figure class="shot"><img src="static/dmc/memory-clean.jpg" alt="Clean memory frame."><figcaption>Clean memory</figcaption></figure>
+            <figure class="shot"><img data-op="blur" src="static/dmc/blur-t600.jpg" alt="Memory frame after blur."><figcaption>Blur</figcaption></figure>
+            <figure class="shot"><img data-op="channel" src="static/dmc/channel-t600.jpg" alt="Memory frame after channel drift."><figcaption>Channel drift</figcaption></figure>
+            <figure class="shot"><img data-op="warp" src="static/dmc/warp-t600.jpg" alt="Memory frame after an affine warp."><figcaption>Affine warp</figcaption></figure>
+            <figure class="shot"><img data-op="patch" src="static/dmc/patch-t600.jpg" alt="Memory frame with a patch copied from another memory frame."><figcaption>Stale patch</figcaption></figure>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="timing" aria-labelledby="timing-title">
+    <div class="wrap">
+      <p class="eyebrow">Timing</p>
+      <h2 class="h" id="timing-title">Each role is read when it helps</h2>
+      <div class="prose">
+        <p>High-noise steps settle the layout, so they read the clean anchors; low-noise steps refine detail, so they read complementary views. Revisits overlap the target view and are read at every step. Training uses the same gate, and skipped memory is never computed at inference.</p>
+      </div>
+      <div class="panel" id="route">
+        <div class="route-top">
+          <button class="route-play" id="route-play" type="button" data-state="paused">
+            <svg class="i-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11l9-5.5z" fill="currentColor"/></svg>
+            <svg class="i-pause" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5h3v11H4zM9 2.5h3v11H9z" fill="currentColor"/></svg>
+            <span>Step through</span>
+          </button>
+          <p class="route-readout" id="route-readout" aria-live="polite"></p>
+        </div>
+        <div class="route-grid" id="route-grid" role="img" aria-label="Memory slots read at each of the 20 denoising steps: the 2 anchors in steps 1 to 10 (t = 999 to 549), the 4 complementary views in steps 11 to 20 (t = 499 to 49), and the 2 revisits in every step."></div>
+        <input class="route-range" id="route-range" type="range" min="1" max="20" step="1" value="1" aria-label="Denoising step">
+        <div class="route-stats">
+          <div class="stat"><b>20</b><span>DDIM steps per frame, t = 999 to 49</span></div>
+          <div class="stat"><b>5 of 8</b><span>memory frames read per step on average</span></div>
+          <div class="stat"><b>37.5%</b><span>fewer memory keys and values</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="results" aria-labelledby="results-title">
+    <div class="wrap">
+      <p class="eyebrow">Results</p>
+      <h2 class="h" id="results-title">Minecraft</h2>
+      <div class="prose">
+        <p>Each model observes 600 frames and generates the next 500. W<sup class="p">4</sup>Mem keeps WorldMem's Oasis backbone, local window, 20-step DDIM schedule and 8-frame memory budget. Averages over 300 test clips and 2 seeds:</p>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th scope="col">Method</th><th scope="col" class="num">MSE ↓</th><th scope="col" class="num">PSNR ↑</th><th scope="col" class="num">LPIPS ↓</th><th scope="col" class="num">FID ↓</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">Oasis</th><td class="num">0.1333</td><td class="num">10.83</td><td class="num">0.6884</td><td class="num">148.90</td></tr>
+            <tr><th scope="row">Matrix-Game 2.0</th><td class="num">0.2069</td><td class="num">8.32</td><td class="num">0.6726</td><td class="num">123.02</td></tr>
+            <tr><th scope="row">DecMem</th><td class="num">0.0327</td><td class="num">20.66</td><td class="num">0.2839</td><td class="num">23.64</td></tr>
+            <tr><th scope="row">WorldMem</th><td class="num">0.0479</td><td class="num">18.97</td><td class="num">0.4074</td><td class="num">50.25</td></tr>
+            <tr class="ours"><th scope="row">W<sup class="p">4</sup>Mem</th><td class="num"><b>0.0306</b></td><td class="num"><b>22.65</b></td><td class="num"><b>0.2624</b></td><td class="num"><b>9.02</b></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="panel chart-panel">
+        <h3>How error grows over the rollout</h3>
+        <p class="mini">Per 100-frame bin of the 500 generated frames.</p>
+        <div class="chart-controls">
+          <div>
+            <p class="ctl-label" id="metric-label">Metric</p>
+            <div class="seg" id="metric-tabs" role="radiogroup" aria-labelledby="metric-label">
+              <button type="button" role="radio" aria-checked="false" data-metric="mse">MSE ↓</button>
+              <button type="button" role="radio" aria-checked="false" data-metric="psnr">PSNR ↑</button>
+              <button type="button" role="radio" aria-checked="false" data-metric="lpips">LPIPS ↓</button>
+              <button type="button" role="radio" aria-checked="true" data-metric="fid">FID ↓</button>
+            </div>
+          </div>
+          <div>
+            <p class="ctl-label">Methods</p>
+            <div class="legend" id="legend"></div>
+          </div>
+        </div>
+        <div class="chart-box" id="chart-box">
+          <svg id="chart" viewBox="0 0 680 320" role="img" aria-label="Per-bin metric chart"></svg>
+          <div class="tip" id="tip" hidden></div>
+        </div>
+        <details class="bins">
+          <summary>Values per bin</summary>
+          <div class="table-wrap"><table id="bin-table"></table></div>
+        </details>
+      </div>
+
+      <div class="re10k">
+        <h2 class="h">RealEstate10K</h2>
+        <div class="prose">
+          <p>After 100 observed frames, each model generates 100 frames forward and 200 back to the start, so it must recover scenery that has left its local context. Averages over 100 loops and 2 seeds:</p>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th scope="col">Method</th><th scope="col" class="num">MSE ↓</th><th scope="col" class="num">PSNR ↑</th><th scope="col" class="num">LPIPS ↓</th><th scope="col" class="num">SSIM ↑</th><th scope="col" class="num">rFID ↓</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">DFoT</th><td class="num">0.1367</td><td class="num">9.79</td><td class="num">0.7210</td><td class="num">0.2361</td><td class="num">170.0</td></tr>
+              <tr><th scope="row">Geometry Forcing</th><td class="num">0.0911</td><td class="num">10.34</td><td class="num">0.6276</td><td class="num">0.2528</td><td class="num">135.9</td></tr>
+              <tr><th scope="row">VMem</th><td class="num">0.1098</td><td class="num">10.15</td><td class="num">0.7202</td><td class="num">0.2413</td><td class="num">208.9</td></tr>
+              <tr><th scope="row">WorldMem</th><td class="num">0.1198</td><td class="num">10.24</td><td class="num">0.7829</td><td class="num"><b>0.2781</b></td><td class="num">149.0</td></tr>
+              <tr class="ours"><th scope="row">W<sup class="p">4</sup>Mem</th><td class="num"><b>0.0901</b></td><td class="num"><b>11.50</b></td><td class="num"><b>0.5955</b></td><td class="num">0.2728</td><td class="num"><b>114.5</b></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <figure class="figure">
+          <a class="sheet" href="static/images/re10k-loop-full.png" target="_blank" rel="noopener">
+            <img src="static/images/re10k-loop.jpg" width="2600" height="750" alt="RealEstate10K loop: W4Mem recovers the bathroom as the camera returns to the start; rFID per 25-frame bin stays lowest for W4Mem.">
+          </a>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section id="citation" aria-labelledby="citation-title">
+    <div class="wrap">
+      <p class="eyebrow">Citation</p>
+      <h2 class="h" id="citation-title">BibTeX</h2>
+      <div class="code-block">
+        <button class="copy" id="copy-bib" type="button">Copy</button>
+        <pre class="code" id="bibtex"><code>@inproceedings{w4mem,
+  title     = {W$^4$Mem: Relevance, Reliability, and Timing for Long-Horizon Video World Memory},
+  author    = {Ding, Bonan and Shaker, Abdelrahman M. and Shah, Mubarak and Khan, Salman and Khan, Fahad Shahbaz},
+  booktitle = {The Fifteenth International Conference on Learning Representations},
+  year      = {2027}
+}</code></pre>
+      </div>
+    </div>
+  </section>
+
+  <section id="affiliations" aria-labelledby="affiliations-title">
+    <div class="wrap">
+      <p class="eyebrow" id="affiliations-title">Lab and university</p>
+      <div class="orgs">
+        <a class="org" href="https://www.ival-mbzuai.net">
+          <span class="axis">Lab <span aria-hidden="true">↗</span></span>
+          <span class="org-art"><img src="static/logos/ival.png" width="554" height="264" alt="IVAL: Intelligent Visual Analytics Lab" loading="lazy"></span>
+        </a>
+        <a class="org" href="https://github.com/mbzuai-oryx">
+          <span class="axis">Open source <span aria-hidden="true">↗</span></span>
+          <span class="org-art"><img src="static/logos/oryx.png" width="293" height="264" alt="ORYX on GitHub" loading="lazy"></span>
+        </a>
+        <a class="org" href="https://mbzuai.ac.ae">
+          <span class="axis">University <span aria-hidden="true">↗</span></span>
+          <span class="org-art"><img src="static/logos/mbzuai.png" width="730" height="264" alt="MBZUAI: Mohamed bin Zayed University of Artificial Intelligence" loading="lazy"></span>
+        </a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>W<sup class="p">4</sup>Mem: Relevance, Reliability, and Timing for Long-Horizon Video World Memory</span>
+    <a href="#top">Back to top ↑</a>
+  </div>
+</footer>
+
+<script src="static/loop/loops-10k.js"></script>
+<script src="static/videos/actions.js"></script>
+<script src="static/loop/actions-10k.js"></script>
+<script type="module" src="static/roles/scene.js"></script>
+<script>
+(() => {
+  const $ = (s, root = document) => root.querySelector(s);
+  const $$ = (s, root = document) => [...root.querySelectorAll(s)];
+  const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* Action keys in the videos: the keys of the action that produced the frame on screen light up. Actions are two hex
+     digits per frame (static/videos/actions.js, static/loop/actions-10k.js). */
+  const actionAt = (codes, frame) => parseInt(codes.slice(2 * frame - 2, 2 * frame), 16);
+  const lightKeys = (keys, action) => keys.forEach((key) => key.classList.toggle("on", (action & Number(key.dataset.bit)) !== 0));
+
+  /* Hero reel: the ground truth beside all 10,000 generated frames of a loop at 15 fps, played at 1-8x; the next
+     scene starts when one ends. A scene is four videos of 2,500 frames (the Artifact caps a file at 15 MB). Two video
+     elements take turns: one is on screen while the other loads the part after it. The bar fills with the generated
+     frames. The camera goes out over new terrain to clip frame 1500 (steps 1-801), then back to frame 100 and out to
+     1500 again, 1,400 steps each way; frames up to 699 were observed. */
+  const REEL_STEPS = 10000, REEL_PART = 2500;
+  const reels = $$(".reel-screen video"), reelToggle = $(".reel-toggle"), reelScenes = $$(".reel-scenes button"), reelSpeeds = $$(".reel .speed button");
+  const reelKeys = $$(".reel-screen kbd");
+  const legOf = (step) => {
+    if (step <= 801) return "New terrain";
+    const turn = (step - 802) % 2800, frame = turn < 1400 ? 1499 - turn : turn - 1299;
+    return frame <= 699 ? "Revisit: observed part" : "Revisit: generated terrain";
+  };
+  const after = ({ scene, part }) => (part + 1) * REEL_PART < REEL_STEPS ? { scene, part: part + 1 }
+    : { scene: reelScenes[(reelScenes.indexOf(scene) + 1) % reelScenes.length], part: 0 };
+  let reel = reels[0], now = { scene: reelScenes[0], part: 0 }, reelStep = 0, reelHeld = reduceMotion, following = false, chain = 0, reelRate = 8;
+  function load(video, { scene, part }) {
+    const src = `static/teaser/${scene.dataset.key}-${part}.mp4`;
+    if (video.getAttribute("src") === src) {
+      video.currentTime = 0;
+      return;
+    }
+    if (part === 0) video.poster = `static/teaser/${scene.dataset.key}.jpg`;
+    else video.removeAttribute("poster");
+    video.src = src;
+    video.defaultPlaybackRate = reelRate;
+    video.load();
+    video.playbackRate = reelRate;
+  }
+  function showReel() {
+    const played = now.part * REEL_PART + Math.min(REEL_PART, reel.currentTime * 15);
+    $("i", now.scene).style.width = `${(played / REEL_STEPS) * 100}%`;
+    const step = now.part * REEL_PART + Math.max(1, Math.min(REEL_PART, Math.floor(reel.currentTime * 15 + 1e-3) + 1));
+    if (step === reelStep) return;
+    reelStep = step;
+    $("#reel-step").textContent = step.toLocaleString("en-US");
+    $("#reel-leg").textContent = legOf(step);
+    $("#reel-fill").style.width = `${(step / REEL_STEPS) * 100}%`;
+    lightKeys(reelKeys, actionAt(LOOP_ACTIONS[now.scene.dataset.key], step));
+  }
+  function followReel(video = reel, id = ++chain) {  // one chain of frame callbacks, on the video on screen
+    if (video !== reel || id !== chain) return;
+    showReel();
+    following = !video.paused;
+    if (!following) return;
+    if (video.requestVideoFrameCallback) video.requestVideoFrameCallback(() => followReel(video, id));
+    else requestAnimationFrame(() => followReel(video, id));
+  }
+  function setReelState(playing) {
+    reelToggle.dataset.state = playing ? "playing" : "paused";
+    reelToggle.setAttribute("aria-label", playing ? "Pause" : "Play");
+  }
+  function show(item, video) {  // item on screen in video; once it can play through, the other video loads the next part
+    reelScenes.forEach((b) => b.setAttribute("aria-pressed", String(b === item.scene)));
+    reels.forEach((v) => {
+      v.classList.toggle("on", v === video);
+      v.setAttribute("aria-hidden", String(v !== video));
+    });
+    video.setAttribute("aria-label", `Ground truth beside W4Mem generating 10,000 frames of a Minecraft ${$("span", item.scene).textContent.toLowerCase()} while the player walks back and forth along the recorded path`);
+    load(video, item);
+    reel = video;
+    now = item;
+    following = false;
+    reelStep = 0;
+    showReel();
+    if (!reelHeld) reel.play().catch(() => setReelState(false));
+    const spare = reels.find((v) => v !== video), next = after(item);
+    if (video.readyState >= 4) load(spare, next);
+    else video.addEventListener("canplaythrough", () => { if (now === item) load(spare, next); }, { once: true });
+  }
+  reels.forEach((video) => {
+    video.defaultPlaybackRate = video.playbackRate = reelRate;
+    video.addEventListener("play", () => { if (video === reel) { setReelState(true); if (!following) followReel(); } });
+    video.addEventListener("pause", () => { if (video === reel) setReelState(false); });
+    video.addEventListener("seeked", () => { if (video === reel) showReel(); });
+    video.addEventListener("ended", () => { if (video === reel) show(after(now), reels.find((v) => v !== video)); });
+  });
+  reelToggle.addEventListener("click", () => {
+    reelHeld = !reel.paused;
+    if (reelHeld) reel.pause();
+    else reel.play().catch(() => setReelState(false));
+  });
+  reelScenes.forEach((button) => button.addEventListener("click", () => {
+    reelHeld = reduceMotion;
+    show({ scene: button, part: 0 }, reel);
+  }));
+  reelSpeeds.forEach((button) => button.addEventListener("click", () => {
+    reelRate = Number(button.dataset.rate);
+    reels.forEach((video) => { video.defaultPlaybackRate = video.playbackRate = reelRate; });
+    reelSpeeds.forEach((b) => b.setAttribute("aria-pressed", String(b === button)));
+  }));
+  new IntersectionObserver(([entry]) => {
+    if (!entry.isIntersecting) reel.pause();
+    else if (!reelHeld) reel.play().catch(() => setReelState(false));
+  }).observe($(".reel-screen"));
+  show(now, reel);
+
+  /* Video players */
+  const FPS = 15;
+  function makePlayer(root, frames, onFrame) {
+    const video = $("video", root), scrub = $(".scrub", root), playBtn = $(".play", root), frameNow = $(".readout b", root);
+    let rate = 1, userPaused = false;
+    const frameAt = (time) => Math.max(1, Math.min(frames, Math.floor(time * FPS + 1e-4) + 1));
+    function showFrame() {
+      const frame = frameAt(video.currentTime);
+      frameNow.textContent = frame.toLocaleString("en-US");
+      scrub.value = frame;
+      scrub.style.setProperty("--p", ((frame - 1) / (frames - 1)).toFixed(4));
+      if (onFrame) onFrame(frame);
+    }
+    function follow() {
+      showFrame();
+      if (video.paused) return;
+      if (video.requestVideoFrameCallback) video.requestVideoFrameCallback(follow);
+      else requestAnimationFrame(follow);
+    }
+    const play = () => { userPaused = false; video.play().catch(() => {}); };
+    const seek = (frame) => { video.currentTime = (frame - 0.5) / FPS; showFrame(); };
+    video.addEventListener("play", () => { playBtn.dataset.state = "playing"; playBtn.setAttribute("aria-label", "Pause"); follow(); });
+    video.addEventListener("pause", () => { playBtn.dataset.state = "paused"; playBtn.setAttribute("aria-label", "Play"); showFrame(); });
+    video.addEventListener("seeked", showFrame);
+    video.addEventListener("timeupdate", showFrame);
+    playBtn.addEventListener("click", () => {
+      if (video.paused) return play();
+      userPaused = true;
+      video.pause();
+    });
+    scrub.addEventListener("input", () => {
+      userPaused = true;
+      video.pause();
+      seek(Number(scrub.value));
+    });
+    $$(".speed button", root).forEach((button) => button.addEventListener("click", () => {
+      rate = Number(button.dataset.rate);
+      video.playbackRate = rate;
+      video.defaultPlaybackRate = rate;
+      $$(".speed button", root).forEach((b) => b.setAttribute("aria-pressed", String(b === button)));
+    }));
+    function load(src, poster) {
+      video.poster = poster;
+      video.src = src;
+      video.defaultPlaybackRate = rate;
+      video.load();
+      video.playbackRate = rate;
+      showFrame();
+    }
+    if (!reduceMotion) {
+      new IntersectionObserver(([entry]) => {
+        if (!entry.isIntersecting) video.pause();
+        else if (!userPaused) video.play().catch(() => {});
+      }, { threshold: 0.3 }).observe(video);
+    }
+    const pause = () => { userPaused = true; video.pause(); };
+    return { video, play, pause, seek, load };
+  }
+
+  /* Loop player: the path is recorded frames first..first + n; the rollout observes the first `observed` of them,
+     then walks back and forth along it. */
+  const loopRoot = $("#loop"), LOOP_FRAMES = REEL_STEPS, HALF_FOV = 51.2 * Math.PI / 180;
+  const loopIndex = (data, s) => {
+    const n = data.x.length - 1, k = (data.observed + s) % (2 * n);
+    return k <= n ? k : 2 * n - k;
+  };
+  function legText(data, s) {
+    const n = data.x.length - 1, pass = Math.floor((data.observed + s - 1) / n), passes = Math.ceil((data.observed + LOOP_FRAMES) / n);
+    const where = `${pass % 2 ? "Back" : "Out"}, pass ${pass + 1} of ${passes}`;
+    const what = loopIndex(data, s) < data.observed ? "inside the observed part"
+      : pass === 0 ? "new terrain, first visit" : "over terrain it generated earlier";
+    return `<b>${where}</b> · ${what}`;
+  }
+  function regionGradient(data) {
+    const pos = (s) => `${((s - 0.5) / (LOOP_FRAMES - 1) * 100).toFixed(2)}%`;
+    const stops = [];
+    let from = 0;
+    for (let s = 1; s <= LOOP_FRAMES; s++) {
+      const observed = loopIndex(data, from) < data.observed;
+      if (s === LOOP_FRAMES || (loopIndex(data, s) < data.observed) !== observed) {
+        stops.push(`var(${observed ? "--loop-obs" : "--loop-new"}) ${from ? pos(from) : "0%"} ${s === LOOP_FRAMES ? "100%" : pos(s)}`);
+        from = s;
+      }
+    }
+    return `linear-gradient(90deg, ${stops.join(", ")})`;
+  }
+  function drawMap(svg, data) {
+    const SIZE = 320, PAD = 30, xs = data.x.map((v) => v / 100), zs = data.z.map((v) => v / 100);
+    const [x0, x1, z0, z1] = [Math.min(...xs), Math.max(...xs), Math.min(...zs), Math.max(...zs)];
+    const k = (SIZE - 2 * PAD) / Math.max(x1 - x0, z1 - z0, 8);
+    const ox = (SIZE - (x1 - x0) * k) / 2 - x0 * k, oz = (SIZE - (z1 - z0) * k) / 2 - z0 * k;
+    const at = (i) => [ox + xs[i] * k, oz + zs[i] * k];
+    const points = (a, b) => Array.from({ length: b - a + 1 }, (_, j) => at(a + j).map((v) => v.toFixed(1)).join(",")).join(" ");
+    const n = xs.length - 1, [sx, sy] = at(0), [ex, ey] = at(n);
+    svg.innerHTML = `<polyline class="new" points="${points(data.observed - 1, n)}"/>`
+      + `<polyline class="obs" points="${points(0, data.observed - 1)}"/>`
+      + `<rect class="end" x="${(ex - 4).toFixed(1)}" y="${(ey - 4).toFixed(1)}" width="8" height="8"/>`
+      + `<circle class="start" cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="4.5"/>`
+      + `<line class="scale" x1="14" x2="${(14 + 5 * k).toFixed(1)}" y1="${SIZE - 14}" y2="${SIZE - 14}"/>`
+      + `<text x="14" y="${SIZE - 20}">5 blocks</text>`
+      + `<g class="comps">${'<path class="m-comp" d="M0,-6 L5.5,4 L-5.5,4 Z"/>'.repeat(4)}</g>`
+      + `<g class="revisits">${'<circle class="m-revisit" r="4.5"/>'.repeat(2)}</g>`
+      + `<g class="anchors">${'<rect class="m-anchor" x="-4.5" y="-4.5" width="9" height="9"/>'.repeat(2)}</g>`
+      + `<path class="cone"/><circle class="dot" r="5"/>`;
+    const cone = $(".cone", svg), dot = $(".dot", svg);
+    const icons = [...$$(".anchors > *", svg), ...$$(".comps > *", svg), ...$$(".revisits > *", svg)];
+    const pathIndex = (j) => (j < data.observed ? j : loopIndex(data, j - data.observed));
+    return (i, memory) => {
+      memory.forEach((j, slot) => {
+        icons[slot].toggleAttribute("hidden", j < 0);
+        if (j < 0) return;
+        const [mx, my] = at(pathIndex(j));
+        icons[slot].setAttribute("transform", `translate(${mx.toFixed(1)},${my.toFixed(1)})`);
+      });
+      const [x, y] = at(i), yaw = data.yaw[i] / 10 * Math.PI / 180;
+      const heading = Math.atan2(Math.cos(yaw), Math.sin(yaw)), r = 34;
+      const edge = (a) => `${(x + r * Math.cos(a)).toFixed(1)},${(y + r * Math.sin(a)).toFixed(1)}`;
+      cone.setAttribute("d", `M${x.toFixed(1)},${y.toFixed(1)} L${edge(heading - HALF_FOV)} A${r},${r} 0 0 1 ${edge(heading + HALF_FOV)} Z`);
+      dot.setAttribute("cx", x.toFixed(1));
+      dot.setAttribute("cy", y.toFixed(1));
+    };
+  }
+  const LOOPS = window.LOOPS, COLS = 8, loopKeys = $$(".loop-screen kbd", loopRoot);
+  const memSlots = [...$$('.mem[data-role="anchor"]', loopRoot), ...$$('.mem[data-role="comp"]', loopRoot), ...$$('.mem[data-role="revisit"]', loopRoot)];
+  const ROLE_NAMES = { anchor: "Anchor", comp: "Complementary view", revisit: "Revisit" };
+  let loopData, atlas, placeCamera, legNow = "", shown = [], fetched, fetchedBlock;
+  const sheetUrl = (sheet) => `static/memory/${loopData.key}-${String(sheet).padStart(3, "0")}.jpg`;
+  const frameName = (j) => (j < loopData.observed ? `observed ${j + 1}` : `frame ${(j - loopData.observed + 1).toLocaleString("en-US")}`);
+  function showMemory(memory) {
+    memory.forEach((j, slot) => {
+      if (shown[slot] === j) return;
+      shown[slot] = j;
+      const figure = memSlots[slot], img = figure.firstElementChild;
+      figure.classList.toggle("empty", j < 0);
+      if (j < 0) {
+        img.style.backgroundImage = "";
+        figure.lastElementChild.textContent = "none";
+        figure.title = `${ROLE_NAMES[figure.dataset.role]}: no frame qualifies`;
+        return;
+      }
+      const p = atlas.get(j), cell = p % (COLS * COLS);
+      img.style.backgroundImage = `url(${sheetUrl(Math.floor(p / (COLS * COLS)))})`;
+      img.style.backgroundPosition = `${(cell % COLS) * 100 / (COLS - 1)}% ${Math.floor(cell / COLS) * 100 / (COLS - 1)}%`;
+      figure.lastElementChild.textContent = frameName(j);
+      figure.title = `${ROLE_NAMES[figure.dataset.role]}: ${j < loopData.observed ? "observed" : "generated"} frame at clip frame ${loopData.first + (j < loopData.observed ? j : loopIndex(loopData, j - loopData.observed))}`;
+    });
+  }
+  function prefetch(s) {  // the sprite sheets read over the next 300 steps, checked every 100 steps
+    const block = Math.floor(s / 100);
+    if (block === fetchedBlock) return;
+    fetchedBlock = block;
+    for (const j of [...loopData.anchors, ...loopData.slots.slice(6 * s, 6 * Math.min(LOOP_FRAMES, s + 300))]) {
+      const sheet = j < 0 ? -1 : Math.floor(atlas.get(j) / (COLS * COLS));
+      if (sheet < 0 || fetched.has(sheet)) continue;
+      fetched.add(sheet);
+      new Image().src = sheetUrl(sheet);
+    }
+  }
+  function updateLoop(frame) {
+    if (!placeCamera) return;
+    lightKeys(loopKeys, actionAt(LOOP_ACTIONS[loopData.key], frame));
+    const s = frame - 1, memory = [...loopData.anchors, ...loopData.slots.slice(6 * s, 6 * s + 6)];
+    placeCamera(loopIndex(loopData, s), memory);
+    showMemory(memory);
+    prefetch(s);
+    const text = legText(loopData, s);
+    if (text !== legNow) $("#loop-leg").innerHTML = legNow = text;
+  }
+  /* Loop player video: the hero reel's parts (ground truth | W4Mem, 2,500 frames each) under one scrubber over all
+     10,000 frames. Two video elements take turns as in the hero reel; a seek loads the part that holds the frame, and
+     playback runs on into the next part and from the last back to the first. */
+  function makeLoopPlayer(root, onFrame) {
+    const videos = $$(".loop-screen video", root), scrub = $(".scrub", root), playBtn = $(".play", root), frameNow = $(".readout b", root);
+    const parts = LOOP_FRAMES / REEL_PART;
+    let key = "", part = 0, video = videos[0], rate = 1, userPaused = false, chain = 0;
+    const srcOf = (k) => `static/teaser/${key}-${k}.mp4`;
+    const spare = () => videos.find((v) => v !== video);
+    const current = () => part * REEL_PART + Math.max(1, Math.min(REEL_PART, Math.floor(video.currentTime * FPS + 1e-4) + 1));
+    function showFrame() {
+      const frame = current();
+      frameNow.textContent = frame.toLocaleString("en-US");
+      scrub.value = frame;
+      scrub.style.setProperty("--p", ((frame - 1) / (LOOP_FRAMES - 1)).toFixed(4));
+      onFrame(frame);
+    }
+    function follow(v = video, id = ++chain) {  // one chain of frame callbacks, on the video on screen
+      if (v !== video || id !== chain) return;
+      showFrame();
+      if (v.paused) return;
+      if (v.requestVideoFrameCallback) v.requestVideoFrameCallback(() => follow(v, id));
+      else requestAnimationFrame(() => follow(v, id));
+    }
+    function fill(v, k) {
+      if (v.getAttribute("src") === srcOf(k)) return;
+      v.src = srcOf(k);
+      v.defaultPlaybackRate = rate;
+      v.load();
+      v.playbackRate = rate;
+    }
+    function show(k) {  // part k on screen; once it can play through, the other video loads the part after it
+      if (video.getAttribute("src") !== srcOf(k)) {
+        video.pause();
+        if (spare().getAttribute("src") === srcOf(k)) video = spare();
+        else fill(video, k);
+      }
+      part = k;
+      videos.forEach((v) => {
+        v.classList.toggle("on", v === video);
+        v.setAttribute("aria-hidden", String(v !== video));
+      });
+      const shown = video, next = (k + 1) % parts;
+      if (shown.readyState >= 4) fill(spare(), next);
+      else shown.addEventListener("canplaythrough", () => { if (video === shown && part === k) fill(spare(), next); }, { once: true });
+    }
+    const play = () => { userPaused = false; video.play().catch(() => {}); };
+    const pause = () => { userPaused = true; video.pause(); };
+    function seek(frame) {
+      const k = Math.min(parts - 1, Math.floor((frame - 1) / REEL_PART));
+      show(k);
+      video.currentTime = (frame - k * REEL_PART - 0.5) / FPS;
+      showFrame();
+    }
+    function load(name) {
+      key = name;
+      videos.forEach((v) => { v.pause(); v.removeAttribute("src"); v.load(); });
+      video = videos[0];
+      video.poster = `static/teaser/${key}.jpg`;
+      show(0);
+      showFrame();
+    }
+    videos.forEach((v) => {
+      v.addEventListener("play", () => { if (v === video) { playBtn.dataset.state = "playing"; playBtn.setAttribute("aria-label", "Pause"); follow(); } });
+      v.addEventListener("pause", () => { if (v === video) { playBtn.dataset.state = "paused"; playBtn.setAttribute("aria-label", "Play"); showFrame(); } });
+      v.addEventListener("seeked", () => { if (v === video) showFrame(); });
+      v.addEventListener("timeupdate", () => { if (v === video) showFrame(); });
+      v.addEventListener("ended", () => {
+        if (v !== video) return;
+        show((part + 1) % parts);
+        video.currentTime = 0;
+        if (!userPaused) video.play().catch(() => {});
+      });
+    });
+    playBtn.addEventListener("click", () => {
+      if (video.paused) return play();
+      pause();
+    });
+    scrub.addEventListener("input", () => {
+      pause();
+      seek(Number(scrub.value));
+    });
+    $$(".speed button", root).forEach((button) => button.addEventListener("click", () => {
+      rate = Number(button.dataset.rate);
+      videos.forEach((v) => { v.defaultPlaybackRate = v.playbackRate = rate; });
+      $$(".speed button", root).forEach((b) => b.setAttribute("aria-pressed", String(b === button)));
+    }));
+    if (!reduceMotion) {
+      new IntersectionObserver(([entry]) => {
+        if (!entry.isIntersecting) video.pause();
+        else if (!userPaused) video.play().catch(() => {});
+      }, { threshold: 0.3 }).observe($(".loop-screen", root));
+    }
+    return { play, pause, seek, load };
+  }
+  const loop = makeLoopPlayer(loopRoot, updateLoop);
+  function showLoop(data) {
+    loopData = data;
+    atlas = new Map(data.used.map((j, p) => [j, p]));
+    shown = [];
+    fetched = new Set();
+    fetchedBlock = -1;
+    placeCamera = drawMap($("#loop-map"), data);
+    $("#loop-regions").style.background = regionGradient(data);
+    legNow = "";
+    loop.load(data.key);
+  }
+  showLoop(LOOPS[0]);
+  if (LOOPS.length > 1) {
+    const box = $("#loop-clips");
+    LOOPS.forEach((data, i) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.textContent = data.label;
+      button.setAttribute("aria-pressed", String(i === 0));
+      button.addEventListener("click", () => {
+        $$("button", box).forEach((b) => b.setAttribute("aria-pressed", String(b === button)));
+        showLoop(data);
+        if (!reduceMotion) loop.play();
+      });
+      box.append(button);
+    });
+    box.hidden = false;
+  }
+  $$(".moments button", loopRoot).forEach((button) => button.addEventListener("click", () => {
+    loop.seek(Number(button.dataset.frame));
+    if (!reduceMotion) loop.play();
+  }));
+  if (reduceMotion) loop.seek(1602);
+
+  /* Rollout player: the keys in each panel show the recorded action that produced the current frame */
+  const rolloutRoot = $("#rollouts"), rolloutKeys = $$(".screen kbd", rolloutRoot);
+  let clipKey = $(".clip[aria-pressed='true']", rolloutRoot).dataset.key;
+  const showKeys = (frame) => lightKeys(rolloutKeys, actionAt(BENCH_ACTIONS[clipKey], frame));
+  const rollouts = makePlayer(rolloutRoot, 500, showKeys);
+  showKeys(1);
+  $$(".clip", rolloutRoot).forEach((button) => button.addEventListener("click", () => {
+    $$(".clip", rolloutRoot).forEach((b) => b.setAttribute("aria-pressed", String(b === button)));
+    $("#clip-id").textContent = `${$("span", button).textContent} · ${$("small", button).textContent}`;
+    clipKey = button.dataset.key;
+    rollouts.load(`static/videos/${clipKey}.mp4`, `static/videos/${clipKey}.jpg`);
+    showKeys(1);
+    if (!reduceMotion) rollouts.play();
+  }));
+  if (reduceMotion) rollouts.video.addEventListener("loadedmetadata", () => rollouts.seek(400), { once: true });
+
+  /* Diffused memory conditioning */
+  const LOGSNR = { 14: 5.36, 150: 2.606, 300: 1.358, 450: 0.325, 600: -0.674, 750: -1.749, 900: -3.205 };
+  const SEVERITY = { 150: 0.135, 300: 0.196, 450: 0.247, 600: 0.296, 750: 0.349, 900: 0.42 };
+  const MEMORY_T = [14, 150, 300, 450, 600, 750, 900];
+  const signed = (v) => (v < 0 ? "−" : "") + Math.abs(v).toFixed(2);
+  function setLevel(t) {
+    $$("#dmc .seg button").forEach((b) => b.setAttribute("aria-checked", String(Number(b.dataset.t) === t)));
+    $("#dmc-target").src = `static/dmc/target-t${t}.jpg`;
+    $("#dmc-target-t").textContent = `t = ${t}`;
+    $("#dmc-range").textContent = `[14, ${t}]`;
+    $("#dmc-snr").textContent = `[${signed(LOGSNR[t])}, ${signed(LOGSNR[14])}]`;
+    $("#dmc-sev").textContent = SEVERITY[t].toFixed(2);
+    $$("#dmc-strip .thumb").forEach((thumb, i) => {
+      const inside = MEMORY_T[i] <= t;
+      thumb.classList.toggle("in", inside);
+      thumb.classList.toggle("out", !inside);
+    });
+    $$("#dmc img[data-op]").forEach((img) => { img.src = `static/dmc/${img.dataset.op}-t${t}.jpg`; });
+  }
+  $$("#dmc .seg button").forEach((b) => b.addEventListener("click", () => setLevel(Number(b.dataset.t))));
+  setLevel(600);
+  addEventListener("load", () => {
+    for (const t of Object.keys(SEVERITY)) {
+      for (const name of ["target", "blur", "channel", "warp", "patch"]) new Image().src = `static/dmc/${name}-t${t}.jpg`;
+    }
+  });
+
+  /* Denoising-stage routing */
+  const STEPS = Array.from({ length: 20 }, (_, i) => 999 - 50 * i);
+  const ROWS = [
+    ["anchor", "Anchor", 1], ["anchor", "Anchor", 2],
+    ["comp", "Compl.", 1], ["comp", "Compl.", 2], ["comp", "Compl.", 3], ["comp", "Compl.", 4],
+    ["revisit", "Revisit", 1], ["revisit", "Revisit", 2],
+  ];
+  const isActive = (role, t) => role === "revisit" || (role === "anchor" ? t >= 500 : t < 500);
+  const grid = $("#route-grid");
+  const el = (tag, cls, text) => { const node = document.createElement(tag); if (cls) node.className = cls; if (text) node.textContent = text; return node; };
+  grid.append(el("span"));
+  const high = el("span", "phase", "High noise · t ≥ 500"); high.style.gridColumn = "2 / span 10"; grid.append(high);
+  grid.append(el("span"));
+  const low = el("span", "phase", "Low noise · t < 500"); low.style.gridColumn = "13 / span 10"; grid.append(low);
+  const cells = [];
+  ROWS.forEach(([role, name, index], r) => {
+    const first = r === 2 || r === 6;
+    const label = el("span", "lab" + (first ? " grp" : ""));
+    label.append(el("i", "glyph " + role), el("span", "long", `${name} ${index}`), el("span", "short", String(index)));
+    grid.append(label);
+    STEPS.forEach((t, s) => {
+      if (s === 10) grid.append(el("span", "sep" + (first ? " grp" : "")));
+      const cell = el("span", `cell ${role}${isActive(role, t) ? " on" : ""}${first ? " grp" : ""}`);
+      cell.dataset.step = s;
+      cell.addEventListener("click", () => { stopRoute(); setStep(s); });
+      cells.push(cell);
+      grid.append(cell);
+    });
+  });
+  grid.append(el("span", "t", "t"));
+  STEPS.forEach((t, s) => {
+    if (s === 10) grid.append(el("span", "t sep-t", ""));
+    const shown = [0, 4, 9, 10, 15, 19].includes(s);
+    grid.append(el("span", "t" + ([4, 9, 10, 15].includes(s) ? " mid" : ""), shown ? String(t) : ""));
+  });
+  const range = $("#route-range"), readout = $("#route-readout"), routeBtn = $("#route-play");
+  let step = 0, timer = null;
+  function setStep(s) {
+    step = s;
+    const t = STEPS[s];
+    cells.forEach((c) => c.classList.toggle("now", Number(c.dataset.step) === s));
+    range.value = s + 1;
+    const reads = t >= 500 ? "2 anchors + 2 revisits" : "4 complementary views + 2 revisits";
+    const count = t >= 500 ? 4 : 6;
+    readout.innerHTML = `Step <b>${s + 1}</b>/20 · <b>t = ${t}</b> · reads ${reads} · <b>${count} of 8</b> memory frames`;
+  }
+  function stopRoute() {
+    clearInterval(timer);
+    timer = null;
+    routeBtn.dataset.state = "paused";
+  }
+  routeBtn.addEventListener("click", () => {
+    if (timer) return stopRoute();
+    routeBtn.dataset.state = "playing";
+    timer = setInterval(() => setStep((step + 1) % 20), 650);
+  });
+  range.addEventListener("input", () => { stopRoute(); setStep(Number(range.value) - 1); });
+  setStep(0);
+
+  /* Results chart */
+  const BINS = ["1–100", "101–200", "201–300", "301–400", "401–500"];
+  const SERIES = [
+    { key: "w4", name: "W⁴Mem", html: "W<sup class=\"p\">4</sup>Mem", color: "--s-w4", dash: "", marker: "circle", width: 2.75,
+      mse: [0.01906, 0.02995, 0.03347, 0.03473, 0.03593], psnr: [24.760, 23.007, 22.307, 21.670, 21.511],
+      lpips: [0.1900, 0.2550, 0.2765, 0.2916, 0.2985], fid: [5.87, 10.77, 14.07, 15.03, 16.27] },
+    { key: "wm", name: "WorldMem", html: "WorldMem", color: "--s-wm", dash: "7 5", marker: "square", width: 2,
+      mse: [0.02038, 0.03860, 0.05224, 0.06145, 0.06696], psnr: [23.693, 20.506, 18.340, 16.614, 15.707],
+      lpips: [0.2085, 0.3448, 0.4336, 0.5038, 0.5461], fid: [8.10, 30.62, 59.46, 86.10, 107.40] },
+    { key: "dec", name: "DecMem", html: "DecMem", color: "--s-dec", dash: "10 4 2 4", marker: "diamond", width: 2,
+      mse: [0.0223, 0.0289, 0.0341, 0.0381, 0.0401], psnr: [22.67, 21.28, 20.30, 19.68, 19.39],
+      lpips: [0.2124, 0.2636, 0.2981, 0.3166, 0.3286], fid: [21.78, 24.64, 27.63, 28.73, 30.47] },
+    { key: "oasis", name: "Oasis", html: "Oasis", color: "--s-oasis", dash: "1.5 5", marker: "triangle", width: 2,
+      mse: [0.06633, 0.11028, 0.14491, 0.16360, 0.18142], psnr: [14.569, 11.118, 9.971, 9.425, 9.045],
+      lpips: [0.5213, 0.6976, 0.7239, 0.7426, 0.7565], fid: [80.07, 162.42, 194.93, 211.45, 226.04] },
+  ];
+  const METRICS = {
+    mse: { label: "MSE", lower: true, zero: true, digits: 4 },
+    psnr: { label: "PSNR (dB)", lower: false, zero: false, digits: 2 },
+    lpips: { label: "LPIPS", lower: true, zero: true, digits: 3 },
+    fid: { label: "FID", lower: true, zero: true, digits: 2 },
+  };
+  const state = { metric: "fid", on: { w4: true, wm: true, dec: true, oasis: false } };
+  const NS = "http://www.w3.org/2000/svg";
+  const svgEl = (tag, attrs = {}, parent) => {
+    const node = document.createElementNS(NS, tag);
+    for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+    if (parent) parent.append(node);
+    return node;
+  };
+  function markerPath(kind, x, y, r) {
+    if (kind === "circle") return `M${x - r},${y}a${r},${r} 0 1,0 ${2 * r},0a${r},${r} 0 1,0 ${-2 * r},0`;
+    if (kind === "square") { const h = r * 0.9; return `M${x - h},${y - h}h${2 * h}v${2 * h}h${-2 * h}z`; }
+    if (kind === "diamond") { const h = r * 1.25; return `M${x},${y - h}L${x + h},${y}L${x},${y + h}L${x - h},${y}z`; }
+    const h = r * 1.2; return `M${x},${y - h}L${x + h},${y + h * 0.75}L${x - h},${y + h * 0.75}z`;
+  }
+  function swatch(series, width, height) {
+    const svg = svgEl("svg", { viewBox: `0 0 ${width} ${height}`, "aria-hidden": "true" });
+    if (width > height) svgEl("path", { d: `M1,${height / 2}H${width - 1}`, style: `stroke:var(${series.color});stroke-width:2;stroke-dasharray:${series.dash || "none"};stroke-linecap:round;fill:none` }, svg);
+    svgEl("path", { d: markerPath(series.marker, width / 2, height / 2, 4), style: `fill:var(${series.color});stroke:var(--plate);stroke-width:1.5` }, svg);
+    return svg;
+  }
+  function niceStep(span) {
+    const raw = span / 4, power = 10 ** Math.floor(Math.log10(raw)), f = raw / power;
+    return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * power;
+  }
+  const fmt = (v) => String(+v.toFixed(6));
+  const legend = $("#legend");
+  SERIES.forEach((series) => {
+    const button = el("button");
+    button.type = "button";
+    button.setAttribute("aria-pressed", String(state.on[series.key]));
+    button.append(swatch(series, 26, 12));
+    const name = el("span"); name.innerHTML = series.html; button.append(name);
+    button.addEventListener("click", () => {
+      const visible = SERIES.filter((s) => state.on[s.key]).length;
+      if (state.on[series.key] && visible === 1) return;
+      state.on[series.key] = !state.on[series.key];
+      button.setAttribute("aria-pressed", String(state.on[series.key]));
+      draw();
+    });
+    legend.append(button);
+  });
+  $$("#metric-tabs button").forEach((b) => b.addEventListener("click", () => {
+    state.metric = b.dataset.metric;
+    $$("#metric-tabs button").forEach((x) => x.setAttribute("aria-checked", String(x === b)));
+    draw();
+  }));
+  const chart = $("#chart"), tip = $("#tip"), box = $("#chart-box");
+  const W = 680, H = 320, L = 58, R = 112, T = 28, B = 46;
+  function draw() {
+    const metric = METRICS[state.metric];
+    const visible = SERIES.filter((s) => state.on[s.key]);
+    const values = visible.flatMap((s) => s[state.metric]);
+    let lo = Math.min(...values), hi = Math.max(...values);
+    if (metric.zero) lo = 0;
+    else { const pad = (hi - lo) * 0.08; lo -= pad; hi += pad; }
+    const stepSize = niceStep(hi - lo);
+    const y0 = Math.floor(lo / stepSize) * stepSize, y1 = Math.ceil(hi / stepSize) * stepSize;
+    const x = (i) => L + (i * (W - L - R)) / (BINS.length - 1);
+    const y = (v) => T + (1 - (v - y0) / (y1 - y0)) * (H - T - B);
+    chart.replaceChildren();
+    for (let v = y0; v <= y1 + stepSize * 1e-6; v += stepSize) {
+      svgEl("line", { x1: L, x2: W - R + 8, y1: y(v), y2: y(v), class: Math.abs(v - y0) < 1e-9 ? "axis-line" : "grid-line" }, chart);
+      svgEl("text", { x: L - 10, y: y(v) + 4, "text-anchor": "end", class: "tick" }, chart).textContent = fmt(v);
+    }
+    BINS.forEach((bin, i) => {
+      svgEl("text", { x: x(i), y: H - B + 20, "text-anchor": "middle", class: "tick" }, chart).textContent = bin;
+    });
+    svgEl("text", { x: (L + W - R) / 2, y: H - 6, "text-anchor": "middle", class: "axis-title" }, chart).textContent = "generated frames";
+    svgEl("text", { x: 0, y: 12, class: "axis-title" }, chart).textContent = `${metric.label} · ${metric.lower ? "lower" : "higher"} is better`;
+    const cross = svgEl("line", { x1: 0, x2: 0, y1: T, y2: H - B, class: "cross", visibility: "hidden" }, chart);
+    const ordered = [...visible].sort((a, b) => (a.key === "w4") - (b.key === "w4"));
+    ordered.forEach((series) => {
+      const data = series[state.metric];
+      svgEl("path", {
+        d: data.map((v, i) => `${i ? "L" : "M"}${x(i)},${y(v)}`).join(""),
+        style: `fill:none;stroke:var(${series.color});stroke-width:${series.width};stroke-dasharray:${series.dash || "none"};stroke-linecap:round;stroke-linejoin:round`,
+      }, chart);
+      data.forEach((v, i) => svgEl("path", { d: markerPath(series.marker, x(i), y(v), 4.5), style: `fill:var(${series.color});stroke:var(--plate);stroke-width:2` }, chart));
+    });
+    const labels = visible.map((s) => ({ s, y: y(s[state.metric][BINS.length - 1]) })).sort((a, b) => a.y - b.y);
+    for (let i = 1; i < labels.length; i++) labels[i].y = Math.max(labels[i].y, labels[i - 1].y + 16);
+    const overflow = labels.length ? labels[labels.length - 1].y - (H - B) : 0;
+    if (overflow > 0) labels.forEach((l) => { l.y -= overflow; });
+    for (let i = labels.length - 2; i >= 0; i--) labels[i].y = Math.min(labels[i].y, labels[i + 1].y - 16);
+    labels.forEach(({ s, y: ly }) => {
+      const lx = x(BINS.length - 1) + 14;
+      svgEl("path", { d: markerPath(s.marker, lx + 4, ly, 3.5), style: `fill:var(${s.color})` }, chart);
+      const text = svgEl("text", { x: lx + 14, y: ly + 4, class: "dlabel" }, chart);
+      if (s.key === "w4") {
+        text.append("W");
+        svgEl("tspan", { dy: -5, "font-size": "9" }, text).textContent = "4";
+        svgEl("tspan", { dy: 5 }, text).textContent = "Mem";
+      } else text.textContent = s.name;
+    });
+    const half = (W - L - R) / (BINS.length - 1) / 2;
+    BINS.forEach((bin, i) => {
+      const hit = svgEl("rect", { x: x(i) - half, y: T, width: half * 2, height: H - T - B, class: "hit", tabindex: "0", "aria-label": `Frames ${bin}` }, chart);
+      const show = () => {
+        cross.setAttribute("x1", x(i)); cross.setAttribute("x2", x(i)); cross.setAttribute("visibility", "visible");
+        const rows = [...visible].sort((a, b) => (metric.lower ? 1 : -1) * (a[state.metric][i] - b[state.metric][i]));
+        tip.replaceChildren();
+        tip.append(el("h4", "", `Frames ${bin} · ${metric.label}`));
+        rows.forEach((s) => {
+          const row = el("div");
+          row.append(swatch(s, 12, 12));
+          const name = el("span"); name.innerHTML = s.html; row.append(name);
+          row.append(el("span", "", s[state.metric][i].toFixed(metric.digits)));
+          tip.append(row);
+        });
+        tip.hidden = false;
+        const px = (x(i) / W) * box.clientWidth;
+        const left = px > box.clientWidth * 0.55 ? px - tip.offsetWidth - 14 : px + 14;
+        tip.style.left = `${Math.max(0, left)}px`;
+        tip.style.top = `${(T / H) * box.clientHeight + 4}px`;
+      };
+      const hide = () => { cross.setAttribute("visibility", "hidden"); tip.hidden = true; };
+      hit.addEventListener("pointerenter", show);
+      hit.addEventListener("pointerleave", hide);
+      hit.addEventListener("focus", show);
+      hit.addEventListener("blur", hide);
+    });
+    chart.setAttribute("aria-label", `${metric.label} per 100-frame bin: ` + visible.map((s) => `${s.name} from ${s[state.metric][0]} to ${s[state.metric][4]}`).join("; "));
+    const table = $("#bin-table"), best = BINS.map((_, i) => (metric.lower ? Math.min : Math.max)(...SERIES.map((s) => s[state.metric][i])));
+    table.innerHTML = `<thead><tr><th scope="col">${metric.label}</th>${BINS.map((b) => `<th scope="col" class="num">${b}</th>`).join("")}</tr></thead>` +
+      `<tbody>${SERIES.map((s) => `<tr${s.key === "w4" ? " class=\"ours\"" : ""}><th scope="row">${s.html}</th>${s[state.metric].map((v, i) => `<td class="num">${v === best[i] ? `<b>${v.toFixed(metric.digits)}</b>` : v.toFixed(metric.digits)}</td>`).join("")}</tr>`).join("")}</tbody>`;
+  }
+  draw();
+
+  /* Section bar: a gradient line tracks the scroll, and the link of the section in view is marked */
+  const nav = $(".topnav"), navLinks = $$(".topnav-links a");
+  const trackScroll = () => {
+    const room = document.documentElement.scrollHeight - innerHeight;
+    nav.style.setProperty("--progress", String(room > 0 ? Math.min(1, scrollY / room) : 0));
+  };
+  addEventListener("scroll", trackScroll, { passive: true });
+  addEventListener("resize", trackScroll);
+  trackScroll();
+  const spy = new IntersectionObserver((entries) => entries.forEach((entry) => {
+    if (entry.isIntersecting) navLinks.forEach((a) => a.setAttribute("aria-current", String(a.hash === `#${entry.target.id}`)));
+  }), { rootMargin: "-45% 0px -50% 0px" });
+  $$("main > section").forEach((section) => spy.observe(section));
+
+  /* Scroll reveal: blocks below the first screen fade up as they come into view; cards in a row follow one another.
+     The highlight numbers count up once. */
+  if (!reduceMotion) {
+    const ROWS = ".parts, .highlights, .orgs";
+    const reveal = new IntersectionObserver((entries) => entries.forEach((entry) => {
+      if (!entry.isIntersecting) return;
+      const block = entry.target;
+      reveal.unobserve(block);
+      const settle = (event) => {
+        if (event.target !== block || event.propertyName !== "opacity") return;
+        block.classList.remove("reveal", "in");
+        block.style.removeProperty("--delay");
+        block.removeEventListener("transitionend", settle);
+      };
+      block.addEventListener("transitionend", settle);
+      block.classList.add("in");
+    }), { rootMargin: "0px 0px -8% 0px" });
+    $$("main section > .wrap > *").flatMap((el) => (el.matches(ROWS) ? [...el.children] : [el])).forEach((block) => {
+      if (block.getBoundingClientRect().top < innerHeight) return;
+      const row = block.parentElement.matches(ROWS) ? [...block.parentElement.children] : [];
+      block.style.setProperty("--delay", `${Math.max(0, row.indexOf(block)) * 90}ms`);
+      block.classList.add("reveal");
+      reveal.observe(block);
+    });
+    const count = new IntersectionObserver((entries) => entries.forEach((entry) => {
+      if (!entry.isIntersecting) return;
+      const b = entry.target, to = Number(b.dataset.to), digits = (b.dataset.to.split(".")[1] || "").length, final = b.textContent;
+      const { sign = "", unit = "" } = b.dataset, format = { minimumFractionDigits: digits, maximumFractionDigits: digits };
+      count.unobserve(b);
+      const start = performance.now();
+      const tick = (now) => {
+        const k = Math.min(1, (now - start) / 1400);
+        b.textContent = k < 1 ? `${sign}${(to * (1 - (1 - k) ** 3)).toLocaleString("en-US", format)}${unit}` : final;
+        if (k < 1) requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    }), { threshold: 0.6 });
+    $$("b[data-to]").forEach((b) => count.observe(b));
+  }
+
+  /* BibTeX */
+  const copyBtn = $("#copy-bib");
+  copyBtn.addEventListener("click", () => {
+    const text = $("#bibtex").textContent;
+    const done = (label) => { copyBtn.textContent = label; setTimeout(() => { copyBtn.textContent = "Copy"; }, 1800); };
+    const select = () => {
+      const selection = getSelection(), rangeSel = document.createRange();
+      rangeSel.selectNodeContents($("#bibtex"));
+      selection.removeAllRanges();
+      selection.addRange(rangeSel);
+      done("Selected");
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(() => done("Copied"), select);
+    else select();
+  });
+})();
+</script>
+</body>
+</html>
